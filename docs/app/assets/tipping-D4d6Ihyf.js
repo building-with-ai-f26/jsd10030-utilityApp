@@ -143,7 +143,7 @@ function d(e, t = globalThis.window) {
 			a.has(e) && f(e);
 		} };
 		if (t[i] = p, t.posthog?.__loaded || t.posthog?._i?.length) return t[i] = r, r;
-		if (u(t.document, t), t.posthog.init(n, l(d)), t.posthog.register(d), d.environment === "local" && e === "product_page") for (let e of t.document.querySelectorAll?.("[data-analytics-action=\"open_calculator\"]") ?? []) e.setAttribute("href", "/");
+		if (u(t.document, t), t.posthog.init(n, l(d)), t.posthog.register(d), e === "product_page" && d.environment === "local" && t.document.querySelector?.("script[src=\"/@vite/client\"]")) for (let e of t.document.querySelectorAll?.("[data-analytics-action=\"open_calculator\"]") ?? []) e.setAttribute("href", "/");
 		return f("$pageview", {
 			$current_url: c(t.location.href),
 			$referrer: c(t.document.referrer)

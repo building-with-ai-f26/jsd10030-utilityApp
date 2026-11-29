@@ -76,8 +76,9 @@ export function startAnalytics(surface, win = globalThis.window) {
     bootstrap(win.document, win);
     win.posthog.init(PROJECT_TOKEN, configFor(context));
     win.posthog.register(context);
-    // Vite serves the live calculator at /; docs/app/ is the last generated build.
-    if (context.environment === 'local' && surface === 'product_page') {
+    // Only Vite dev serves the calculator at /. Static Pages previews use the relative app/ link.
+    if (surface === 'product_page' && context.environment === 'local'
+        && win.document.querySelector?.('script[src="/@vite/client"]')) {
       for (const link of win.document.querySelectorAll?.('[data-analytics-action="open_calculator"]') ?? []) link.setAttribute('href', '/');
     }
     capture('$pageview', { $current_url: cleanUrl(win.location.href), $referrer: cleanUrl(win.document.referrer) });

@@ -46,6 +46,25 @@ test('environments and surfaces are labeled without relying on build mode', () =
   assert.deepEqual(queuedEvents(win).at(-1)[2], { environment: 'production', surface: 'product_page' });
 });
 
+test('calculator links keep the Pages path in a local static preview and open the live app in Vite', () => {
+  for (const viteDev of [false, true]) {
+    const { win } = browser();
+    win.location.href = viteDev
+      ? 'http://127.0.0.1:5174/docs/index.html'
+      : 'http://127.0.0.1:5175/jsd10030-utilityApp/';
+    const links = [new Map([['href', 'app/']]), new Map([['href', 'app/']])];
+    win.document.querySelector = selector => selector === 'script[src="/@vite/client"]' && viteDev ? {} : null;
+    win.document.querySelectorAll = () => links.map(link => ({ setAttribute: (name, value) => link.set(name, value) }));
+
+    startAnalytics('product_page', win);
+
+    for (const link of links) {
+      const path = new URL(link.get('href'), win.location.href).pathname;
+      assert.equal(path, viteDev ? '/' : '/jsd10030-utilityApp/app/');
+    }
+  }
+});
+
 test('privacy configuration masks inputs/text, blocks sensitive DOM and disables broad collection', () => {
   const config = configFor({ environment: 'local', surface: 'calculator' });
   for (const key of ['autocapture', 'capture_pageleave', 'capture_dead_clicks', 'rageclick', 'capture_heatmaps', 'capture_performance', 'capture_exceptions', 'enable_recording_console_log']) assert.equal(config[key], false, key);

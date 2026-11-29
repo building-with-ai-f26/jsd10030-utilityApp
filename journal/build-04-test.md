@@ -34,3 +34,23 @@ Optional working notes. Publish your required build log on `docs/index.html`; no
 ## 6. Pod Critique Sign-off
 - **Tested by podmate(s):** 
 - **Key feedback to address next:**
+
+
+---
+
+**Entry:** November 28, 2026 (New York time) — Track B test plan
+
+**Status:** Planned; testing has not been completed.
+
+- **Chosen track:** Build 4, Track B — User experience.
+- **Participants and date:** Tomorrow, November 29, 2026, I plan to test with 3–5 people outside class.  Each person will attempt the task without coaching.
+- **Starting point:** The public [Product Page](https://building-with-ai-f26.github.io/jsd10030-utilityApp/), rather than a direct calculator link.
+- **Task I will give each person:** “Split an $80 dinner subtotal with $8 tax and a 20% tip evenly between two people.  Save the bill to a trip, refresh the page, and reopen the saved bill.”
+- **Expected result for my review:** $16 tip, $104 total and $52 per person.  The reopened bill should retain that exact split.  I will not give participants these answers or instructions on which buttons to use.
+- **Evidence plan:** I will review their PostHog replays to identify the three biggest points of confusion, including finding the calculator, calculating, saving and reopening.  I will record observed behavior separately from my interpretation, note any missing replay evidence, and preserve privacy masking.  Findings will guide the three priority fixes and before/after evidence for PRD v4; no findings or fixes are claimed yet.
+
+**Findings:**
+
+**Actual hours:**
+
+**Actual spending:**

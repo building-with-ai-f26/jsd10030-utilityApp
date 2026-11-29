@@ -53,9 +53,9 @@ Optional working notes. Publish your required build log on `docs/index.html`; no
 
 **Findings:**
 
-**Actual hours:**
+**Actual hours:** 1 hour on November 28, 2026.  Build 4 total so far: 1 hour.
 
-**Actual spending:**
+**Actual spending:** $2 on November 28, 2026.  Build 4 total so far: $2.  Spending category unspecified.
 
 
 ### November 28 builder rehearsal — observed results

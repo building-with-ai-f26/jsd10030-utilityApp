@@ -131,3 +131,10 @@ I spent 1 hour and $2 on Saturday, November 28, and 3 hours and $5 on Sunday, No
 **Landscape layout.** One tester found it hard to follow the form and the result in separate columns. He suggested either independent scrolling or paired fields with the result at the end. The revised screen uses one scrolling form with paired inputs and the result below. A recording showing his landscape interaction has yet to be identified.
 
 **Group outcome.** All three testers were outside class and completed the guest workflow without coaching, including saving and reopening a bill. Nobody got stuck or signed up. Convert total saw little use. These are my observations from testing. The shared replay frames do not establish a per-tester conversion count or show each save and reopen.
+
+
+### November 29 · GitHub Pages release preparation
+
+Codex ran 163 passing tests and built the real Pages output using the existing Render backend and public Supabase configuration; no environment values were printed.  Render health and USD/EUR rates returned HTTP 200 with the Pages origin allowed.  Generated asset paths, the catalog entry and exclusion of the local privacy checker passed inspection.  The generated Product Page’s calculator link target returned HTTP 200 with HKD calculator HTML, and isolated headless Chrome decoded the combined evidence image at 3263 × 2447.
+
+The automated browser navigation check was blocked: after the scripted Open calculator action, the local browser remained at the preview root rather than reaching the calculator.  The cause is unconfirmed; this is not established as a production app defect.  I still need to check the Product Page link interactively and calculate HKD 100 + 8 charges + 20% tip, explicitly save, refresh and reopen HKD 128 with HKD 64 per diner in the generated preview.  Earlier reported guest checks remain historical evidence, not a pass for this generated build.  The PDF-export bundle-size warning remains.  No push, deployment or submission was performed, and no additional hours or spending were recorded.

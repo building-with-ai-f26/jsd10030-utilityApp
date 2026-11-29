@@ -40,11 +40,11 @@ Optional working notes. Publish your required build log on `docs/index.html`; no
 
 **Entry:** November 28, 2026 (New York time) — Track B test plan
 
-**Status:** Planned; testing has not been completed.
+**Status at November 28 planning:** Outside testing was planned.  November 29 confirmed outcomes are recorded below.
 
 - **Chosen track:** Build 4, Track B — User experience.
 - **Participants and date:** Tomorrow, November 29, 2026, I plan to test with 3–5 people outside class.  Each person will attempt the task without coaching.
-- **Outside testers completed:** 0.
+- **Outside testers completed at planning:** 0.  Confirmed November 29: 3 completed the full guest flow without coaching.
 - **Builder observation to watch tomorrow:** I initially tried to sign in before continuing as a guest.  I will watch whether outside testers also try signing in or hesitate before using guest mode.  This is my own observation, not an outside-tester finding or a confirmed usability problem.
 - **Starting point:** The public [Product Page](https://building-with-ai-f26.github.io/jsd10030-utilityApp/), rather than a direct calculator link.
 - **Task I will give each person:** “Split an $80 dinner subtotal with $8 tax and a 20% tip evenly between two people.  Save the bill to a trip, refresh the page, and reopen the saved bill.”
@@ -78,7 +78,7 @@ Aman reported that it was hard to follow the bill form and results in two column
 
 Before the change, the result panel sat beside the inputs on an 844 × 390 viewport. In the review build, subtotal and charges share a row, followed by tip and diner count. On narrow phones the fields stack. A valid calculation moves focus to the result heading. Browser checks at six viewport sizes reproduced a $104 total and $52 per diner, and a $30/$50 by-person split yielded $39/$65 after tax and tip.
 
-Source: Aman’s reported feedback. The layout checks above are builder checks. An uncoached session, a matching PostHog replay, and Aman’s follow-up on the revision are unverified.
+Source: Aman’s reported feedback. The layout checks above are builder checks. Aman’s uncoached guest-flow completion is now confirmed.  A matching landscape PostHog replay and his follow-up on the revision remain unverified.
 
 ### November 29 · On-demand information in Travel Tipping
 
@@ -96,7 +96,7 @@ The revised Travel Tipping form offers Hong Kong under Destination and HKD under
 
 In builder checks at phone and tablet sizes, an HKD 800 subtotal plus HKD 80 in service charges split to HKD 440 each for two diners with zero additional tip. After a refresh the saved guest trip still showed HKD. The conversion check used a test rate. A follow-up from Mandy on the revised form remains open.
 
-Replay review on November 29: The selected 1 minute 38 second public-app recording has the same anonymous visitor ID as the 12:15:19 p.m. New York pageview from Firefox on Android. The timing and device are consistent with Mandy’s messages. The masked replay shows the guidance card, bill fields, and results area coming into view. Mandy’s own screenshot shows the open target-currency list with HKD. The recording does not establish which option she selected, whether she saved a bill, or whether she received coaching.
+Replay review on November 29: The selected 1 minute 38 second public-app recording has the same anonymous visitor ID as the 12:15:19 p.m. New York pageview from Firefox on Android. The timing and device are consistent with Mandy’s messages. The masked replay shows the guidance card, bill fields, and results area coming into view. Mandy’s own screenshot shows the open target-currency list with HKD. The recording does not establish which option she selected, whether she saved a bill, or whether she received coaching.  My later confirmation establishes that all three testers completed saving and reopening without coaching; those facts are not inferred from this recording.
 
 ### November 29 · Phone check of Hong Kong bill entry and euro conversion
 
@@ -109,3 +109,23 @@ A local backend revision adds an optional exact preview origin. The new regressi
 **Bundle evidence provenance:** The browser, phone and replay observations above are reports supplied with this update, not fresh browser checks performed by Codex during the Mac installation.  Fresh automated and local HTTP results are recorded separately below.  Existing tester counts, actual hours and spending are preserved.
 
 **Fresh Mac installation checks (November 29):** Codex ran 163 passing tests, the production build and whitespace checks.  A separate patched local backend on port 3002 returned HTTP 200 and matching CORS headers for the class and preview origins on EUR/HKD, with rate 8.599 dated November 29; an unrelated origin returned HTTP 403.  Automated fresh-store loading retained HKD 880 total and HKD 440 per diner, and a real local backend conversion returned EUR 14.89 for HKD 128.  The local HTML offers Hong Kong and HKD.  Fresh browser save/refresh/reopen, information-panel interaction, layout and phone conversion checks remain pending; automated in-memory storage checks are not a browser refresh.  GitHub Pages and Render were not changed.
+
+### November 29 · Guest test outcomes
+
+Jiwan confirmed that Simran, Aman and Mandy were all outside the class and completed the full guest flow without coaching. They found it easy to finish. Nobody got stuck or signed up. Convert total was used infrequently. No exact usage count was provided.
+
+For PRD v4, keep guest calculation, splitting and saving available from the main flow. Keep conversion optional after the result. The three usability changes address entering amounts, reading the form in landscape and the amount of explanatory text. A separate observation led to Hong Kong destination and HKD bill entry support.
+
+Jiwan reported the completion count and confirmed how the sessions were run. One masked mobile replay has been reviewed. Two replay reviews remain open. The builder’s Mac screenshot shows the reopened HKD 128 bill with HKD 64 per diner.
+
+Saturday, November 28 actuals were 1 hour and $2. Sunday’s actuals remain open.
+
+### November 29 · PostHog replay notes and tester feedback
+
+**Guidance and Hong Kong bills.** The shared frames show the same 1 minute 38 second public mobile recording selected. The form shows two selectors above a large guidance card. Other frames show the bill fields and the result area below the green calculation button. The field text and amounts are masked. The session timing and Firefox-on-Android pageview are consistent with the tester’s messages. In her own screenshots, she circled the long descriptions and showed HKD in the conversion menu. She asked for help text on demand and a way to enter the original bill in HKD. The revised form has an information button and supports Hong Kong and HKD at entry.
+
+**Numeric entry.** One tester wanted example values such as 0.00 to clear when she tapped a field. Her feedback led to hiding the example on focus while preserving anything she had typed. We have her feedback and a builder check of the fix. A recording showing her interaction has yet to be identified.
+
+**Landscape layout.** One tester found it hard to follow the form and the result in separate columns. He suggested either independent scrolling or paired fields with the result at the end. The revised screen uses one scrolling form with paired inputs and the result below. A recording showing his landscape interaction has yet to be identified.
+
+**Group outcome.** All three testers were outside class and completed the guest workflow without coaching, including saving and reopening a bill. Nobody got stuck or signed up. Convert total saw little use. These are my observations from testing. The shared replay frames do not establish a per-tester conversion count or show each save and reopen.

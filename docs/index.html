@@ -58,16 +58,33 @@
       <p class="eyebrow">NYU Stern · Building with AI · Fall 2026</p>
       <h1>Utility Suite</h1>
       <p class="lede">Everyday tools, together in one ad-free app.  Starting with restaurant tipping and bill splitting for travelers.</p>
-      <p class="meta">Product Page · PRD v2 + PRD v3 · Updated November 23, 2026</p>
+      <p class="meta">Product Page · PRD v4 · Updated November 29, 2026</p>
       <a class="open-app" href="app/" data-analytics-action="open_calculator">Open calculator</a>
       <a class="catalog-link" href="app/catalog/">All utilities</a>
       <p class="meta">Trips stay in your browser, with no cloud backup or sync.  Existing localhost trips do not transfer to the public app.</p>
       <nav aria-label="Page sections">
+        <a href="#prd-v4">PRD v4</a><a href="#build-4">Build 4 testing</a>
         <a href="#prd" data-analytics-action="read_prd">PRD v2</a><a href="#prd-v3">PRD v3</a><a href="#status" data-analytics-action="view_status">Current status</a><a href="#prototype" data-analytics-action="view_evidence">Prototype evidence</a><a href="#build-log" data-analytics-action="view_log">Build log</a><a href="#roadmap" data-analytics-action="view_roadmap">Roadmap</a>
       </nav>
-      <p class="deadline"><strong>Build 1 due:</strong> Monday, November 9, 2026 at noon, New York time.</p>
+      <p class="deadline">Build 4 is due Monday, November 30 at noon, New York time.</p>
     </header>
     <main id="main">
+      <section id="prd-v4" aria-labelledby="prd-v4-title">
+        <p class="eyebrow">Build 4 · Track B · User experience</p>
+        <h2 id="prd-v4-title">PRD v4 · Split and save a bill as a guest</h2>
+        <p>Three people outside my class tested the app. All three completed the full guest flow without step-by-step guidance. Nobody got stuck or signed up. They used Convert total infrequently. I’m keeping bill splitting and saving available as a guest, with currency conversion as an optional step after the result.</p>
+        <h3>What changed after testing</h3>
+        <ul>
+          <li><strong>Entering amounts.</strong> A tester wanted example values such as 0.00 to clear on tap. The example now clears when the field receives focus. Tapping a value someone already entered leaves it available to edit.</li>
+          <li><strong>Landscape layout.</strong> One tester found it hard to follow the form and results in two separate columns. Related fields now sit side by side in one scrolling form, with the result below Calculate &amp; split.</li>
+          <li><strong>Reading guidance.</strong> A tester said the descriptions felt cumbersome. Tipping guidance and account-storage details now open from information buttons. In my 390 × 844 browser check, this moved the bill subtotal 430 pixels higher on the page.</li>
+        </ul>
+        <p>The same tester found HKD in the conversion menu and wanted to enter the original bill in HKD. The revised form offers Hong Kong as a destination and HKD as a bill currency.</p>
+        <figure class="evidence">
+          <a href="assets/build-4-guest-testing.png"><img src="assets/build-4-guest-testing.png" width="3263" height="2447" loading="lazy" alt="Before and after screenshots of restaurant guidance, a masked mobile replay and the builder’s Hong Kong bill and conversion checks"></a>
+          <figcaption>The annotated screenshot came from a tester. The private-preview and local Mac checks were mine. <a href="assets/build-4-guest-testing.png">Open full-size evidence</a>.</figcaption>
+        </figure>
+      </section>
       <section id="prd" aria-labelledby="prd-title">
         <p class="eyebrow">01 · Living product requirements</p>
         <h2 id="prd-title">PRD version 2</h2>
@@ -222,6 +239,16 @@
           <p>I spent 2 hours and $10 on November 20, 2 hours and $10 on November 22, and 2 hours and $10 on November 23.  Build 3 totaled 6 hours and $30.  My cumulative recorded project total is 10 hours 20 minutes and $57.</p>
           <p>The earlier recorded total was 4 hours 20 minutes and $27 for Codex development credits.  The expense category for the additional $30 has not been specified; it is not an established per-user-run API cost.  My ChatGPT Pro subscription remains separate and unallocated, and token usage and runtime cost per user run remain unmeasured.</p>
         </div>
+        <div class="entry" id="build-4">
+          <h3>Build 4 log · Guest testing · November 28–29, 2026</h3>
+          <dl>
+            <dt>What I learned</dt><dd>The three outside testers finished the guest task without coaching. Their feedback pointed to extra reading, confusing default values and the order of fields in landscape. No one tested account signup. I recorded conversion use qualitatively because I have no per-tester count.</dd>
+            <dt>What I saw in PostHog</dt><dd>The screenshots show frames from one 1 minute 38 second public mobile replay. Two selectors sit above the original guidance card. Other frames show the bill fields and the result area below the green calculation button. Field text and amounts are masked. The tester’s annotated screenshot explains why she wanted the long guidance tucked away. The input and landscape findings came from direct feedback. I still need to match those two sessions to recordings.</dd>
+            <dt>What I changed and checked</dt><dd>The local release includes the input, layout and guidance changes, Hong Kong bill entry and the 55-tool catalog. All 163 tests and the production build passed. On my Mac I reopened a saved HKD 128 bill and saw HKD 64 for each of two diners. Public deployment and checks of the updated app are pending.</dd>
+            <dt>What broke</dt><dd>The phone preview could split the HKD bill, but its euro conversion request was rejected because the rate service allowed only the class site’s address. The local fix allowed the preview address and returned EUR 14.89 for HKD 128. The hosted phone retest is pending.</dd>
+            <dt>Time and spend</dt><dd>On Saturday, November 28, I spent 1 hour and $2. Sunday’s time and spend are still open.</dd>
+          </dl>
+        </div>
         <h3>Before Monday's noon submission</h3>
         <ul><li>Recheck the implemented core workflow and disclose remaining limits.</li><li>Keep the prototype evidence and learning current; add actual feedback from Simran when available and keep spending records current.</li><li>Recheck builder details and attribution.</li><li>Push meaningful commits on at least two separate days outside class; recheck the published Product Page after updates.</li><li>Submit the Product Page and repository URLs in Icerynk; prepare the November 10 two-minute demo.</li></ul>
         <div class="entry">
@@ -235,7 +262,7 @@
           </ul>
           <p class="meta">All build deadlines are noon, New York time.  Later build results and changes will be logged here as work occurs.</p>
         </div>
-        <h3>Economics &amp; evidence snapshot</h3>
+        <h3>Economics &amp; evidence through Build 3</h3>
         <p>Cumulative recorded project time: 10 hours 20 minutes.  Cumulative recorded project spending: $57.  Build 3 added 6 hours and $30: 2 hours and $10 on each of November 20, 22 and 23.  The earlier total was 4 hours 20 minutes and $27 for Codex development credits on November 15.  The additional $30 expense category has not been specified; these figures are not a measured per-user-run API cost.  My existing ChatGPT Pro subscription remains separate and unallocated to this project.  Token usage has not been measured.  Runtime API cost per user run remains unmeasured; Frankfurter uses its free public API.  Build 2 analytics has partial observed evidence, detailed above.  Anirudh’s feedback is recorded; Simran’s feedback and remaining manual checks are pending.  Local and public browser observations are recorded separately in the Build 2 log.  Builder manual checks and prototype evidence are recorded above.  Week 6 sponsor recommendation: pending.</p>
       </section>
       <section id="roadmap" aria-labelledby="roadmap-title">

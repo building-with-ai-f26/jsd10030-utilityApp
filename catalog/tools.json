@@ -1,0 +1,442 @@
+[
+  {
+    "id": "tip",
+    "name": "Tip Split",
+    "category": "Personal",
+    "description": "Split a bill and tip between diners.",
+    "module": "tip",
+    "component": "TipCalc"
+  },
+  {
+    "id": "fx",
+    "name": "Currency converter",
+    "category": "Convert",
+    "description": "Convert money at a dated reference rate.",
+    "module": "currency-converter",
+    "component": "CurrencyConverter"
+  },
+  {
+    "id": "tipping",
+    "name": "Tipping Guide",
+    "category": "Travel",
+    "description": "Look up local tipping customs.",
+    "module": "tipping-guide",
+    "component": "TippingGuideCalc"
+  },
+  {
+    "id": "unit",
+    "name": "Unit Converter",
+    "category": "Convert",
+    "description": "Convert length, weight, volume and more.",
+    "module": "unit-converter",
+    "component": "UnitConverter"
+  },
+  {
+    "id": "percentage",
+    "name": "Percentage",
+    "category": "Personal",
+    "description": "Find a percentage, share or change.",
+    "module": "percentage",
+    "component": "PercentageCalc"
+  },
+  {
+    "id": "timezone",
+    "name": "Time Zone",
+    "category": "Convert",
+    "description": "Compare local times across cities.",
+    "module": "time-zone",
+    "component": "TimeZoneConverter"
+  },
+  {
+    "id": "discount",
+    "name": "Discount",
+    "category": "Personal",
+    "description": "Stacked discounts & savings",
+    "module": "discount",
+    "component": "DiscountCalc"
+  },
+  {
+    "id": "fuelcost",
+    "name": "Fuel Cost",
+    "category": "Personal",
+    "description": "Trip fuel cost (L/100km, km/L, MPG)",
+    "module": "fuel",
+    "component": "FuelCalc"
+  },
+  {
+    "id": "salary",
+    "name": "Salary & Paycheck",
+    "category": "Personal",
+    "description": "Full paycheck breakdown",
+    "module": "salary",
+    "component": "SalaryCalc"
+  },
+  {
+    "id": "gst",
+    "name": "GST / VAT",
+    "category": "Business",
+    "description": "Add or extract tax",
+    "module": "gst",
+    "component": "GstCalc"
+  },
+  {
+    "id": "workhours",
+    "name": "Work Hours",
+    "category": "Personal",
+    "description": "Time card / hours worked",
+    "module": "work-hours",
+    "component": "WorkHoursCalc"
+  },
+  {
+    "id": "datediff",
+    "name": "Date Difference",
+    "category": "Personal",
+    "description": "Days/weeks/months between",
+    "module": "date-diff",
+    "component": "DateDiffCalc"
+  },
+  {
+    "id": "temperature",
+    "name": "Temperature / Oven",
+    "category": "Convert",
+    "description": "°F ↔ °C ↔ Gas Mark ↔ Fan",
+    "module": "temperature-converter",
+    "component": "TemperatureConverterCalc"
+  },
+  {
+    "id": "savings",
+    "name": "Savings Goal",
+    "category": "Personal",
+    "description": "Monthly savings to target",
+    "module": "savings-goal",
+    "component": "SavingsGoalCalc"
+  },
+  {
+    "id": "mortgage",
+    "name": "Mortgage",
+    "category": "Finance",
+    "description": "Full monthly payment + tax + PMI",
+    "module": "mortgage",
+    "component": "MortgageCalc"
+  },
+  {
+    "id": "emi",
+    "name": "Loan installment (EMI)",
+    "category": "Finance",
+    "description": "Monthly loan installment",
+    "module": "emi",
+    "component": "EmiCalc"
+  },
+  {
+    "id": "ccpayoff",
+    "name": "Credit Card Payoff",
+    "category": "Finance",
+    "description": "Avalanche vs snowball",
+    "module": "credit-card-payoff",
+    "component": "CreditCardPayoffCalc"
+  },
+  {
+    "id": "debtpay",
+    "name": "Debt Payoff",
+    "category": "Finance",
+    "description": "Extra payment impact",
+    "module": "debt-payoff",
+    "component": "DebtPayoffCalc"
+  },
+  {
+    "id": "compound",
+    "name": "Compound interest",
+    "category": "Finance",
+    "description": "Maturity value with compounding",
+    "module": "compound-interest",
+    "component": "CompoundInterestCalc"
+  },
+  {
+    "id": "simple",
+    "name": "Simple interest",
+    "category": "Finance",
+    "description": "Non-compounding interest",
+    "module": "simple-interest",
+    "component": "SimpleInterestCalc"
+  },
+  {
+    "id": "auto",
+    "name": "Auto Loan",
+    "category": "Finance",
+    "description": "Car loan monthly payment",
+    "module": "auto-loan",
+    "component": "AutoLoanCalc"
+  },
+  {
+    "id": "loan",
+    "name": "Loan Eligibility",
+    "category": "Finance",
+    "description": "Max borrowable amount",
+    "module": "loan-eligibility",
+    "component": "LoanEligibilityCalc"
+  },
+  {
+    "id": "homeafford",
+    "name": "Home Affordability",
+    "category": "Finance",
+    "description": "Max home price from income",
+    "module": "home-affordability",
+    "component": "HomeAffordabilityCalc"
+  },
+  {
+    "id": "rentvsbuy",
+    "name": "Rent vs Buy",
+    "category": "Finance",
+    "description": "5-year real estate comparison",
+    "module": "rent-vs-buy",
+    "component": "RentVsBuyCalc"
+  },
+  {
+    "id": "refi",
+    "name": "Refinance",
+    "category": "Finance",
+    "description": "Should you refinance",
+    "module": "refinance",
+    "component": "RefinanceCalc"
+  },
+  {
+    "id": "incometax",
+    "name": "Income Tax",
+    "category": "Finance",
+    "description": "Explore example tax schedules or enter custom brackets",
+    "module": "income-tax",
+    "component": "IncomeTaxCalc"
+  },
+  {
+    "id": "retirement",
+    "name": "Retirement Nest Egg",
+    "category": "Finance",
+    "description": "Project retirement corpus",
+    "module": "retirement",
+    "component": "RetirementCalc"
+  },
+  {
+    "id": "inflation",
+    "name": "Inflation",
+    "category": "Finance",
+    "description": "Future/past value of money",
+    "module": "inflation",
+    "component": "InflationCalc"
+  },
+  {
+    "id": "roi",
+    "name": "Return on investment (ROI)",
+    "category": "Finance",
+    "description": "Return on investment + CAGR",
+    "module": "roi",
+    "component": "RoiCalc"
+  },
+  {
+    "id": "margin",
+    "name": "Profit Margin",
+    "category": "Business",
+    "description": "Revenue vs cost margin",
+    "module": "profit-margin",
+    "component": "ProfitMarginCalc"
+  },
+  {
+    "id": "breakeven",
+    "name": "Break-even",
+    "category": "Business",
+    "description": "Units to cover fixed cost",
+    "module": "break-even",
+    "component": "BreakEvenCalc"
+  },
+  {
+    "id": "markup",
+    "name": "Markup",
+    "category": "Business",
+    "description": "Cost + markup = price",
+    "module": "markup",
+    "component": "MarkupCalc"
+  },
+  {
+    "id": "netprofit",
+    "name": "Net Profit (P&L)",
+    "category": "Business",
+    "description": "Full profit & loss",
+    "module": "net-profit",
+    "component": "NetProfitCalc"
+  },
+  {
+    "id": "cashback",
+    "name": "Cashback",
+    "category": "Personal",
+    "description": "Reward earned on spend",
+    "module": "cashback",
+    "component": "CashbackCalc"
+  },
+  {
+    "id": "apy",
+    "name": "Annual percentage yield (APY)",
+    "category": "Finance",
+    "description": "Effective yield from APR",
+    "module": "apy",
+    "component": "ApyCalc"
+  },
+  {
+    "id": "cagr",
+    "name": "Compound annual growth rate (CAGR)",
+    "category": "Finance",
+    "description": "Compound annual growth rate",
+    "module": "cagr",
+    "component": "CagrCalc"
+  },
+  {
+    "id": "pvfv",
+    "name": "Present / future value",
+    "category": "Finance",
+    "description": "Time value of money",
+    "module": "present-future-value",
+    "component": "PresentFutureValueCalc"
+  },
+  {
+    "id": "realreturn",
+    "name": "Real Return",
+    "category": "Finance",
+    "description": "Nominal minus inflation",
+    "module": "real-return",
+    "component": "RealReturnCalc"
+  },
+  {
+    "id": "proproi",
+    "name": "Property ROI",
+    "category": "Finance",
+    "description": "Rental yield + cap rate",
+    "module": "property-roi",
+    "component": "PropertyRoiCalc"
+  },
+  {
+    "id": "qr",
+    "name": "QR Code Generator",
+    "category": "Personal",
+    "description": "Text/URL/WiFi/UPI QR codes",
+    "module": "qr-generator",
+    "component": "QrGeneratorCalc"
+  },
+  {
+    "id": "countdown",
+    "name": "Countdown Timer",
+    "category": "Personal",
+    "description": "Countdown with chime alarm",
+    "module": "countdown-timer",
+    "component": "CountdownTimerCalc"
+  },
+  {
+    "id": "stopwatch",
+    "name": "Stopwatch",
+    "category": "Personal",
+    "description": "Precision stopwatch with laps",
+    "module": "stopwatch",
+    "component": "StopwatchCalc"
+  },
+  {
+    "id": "pomodoro",
+    "name": "Pomodoro Timer",
+    "category": "Personal",
+    "description": "25/5 work-break timer with chime",
+    "module": "pomodoro-timer",
+    "component": "PomodoroTimerCalc"
+  },
+  {
+    "id": "ingredient",
+    "name": "Ingredient Converter",
+    "category": "Convert",
+    "description": "Cups/spoons to grams",
+    "module": "ingredient-converter",
+    "component": "IngredientConverterCalc"
+  },
+  {
+    "id": "bakingtime",
+    "name": "Baking Time Adjuster",
+    "category": "Convert",
+    "description": "Scale for pan size + temp",
+    "module": "baking-time",
+    "component": "BakingTimeCalc"
+  },
+  {
+    "id": "fraction",
+    "name": "Fraction Calculator",
+    "category": "Convert",
+    "description": "Add/subtract/multiply/divide",
+    "module": "fraction",
+    "component": "FractionCalc"
+  },
+  {
+    "id": "jetlag",
+    "name": "Jet Lag Calculator",
+    "category": "Travel",
+    "description": "Recovery days from timezone change",
+    "module": "jet-lag",
+    "component": "JetLagCalc"
+  },
+  {
+    "id": "macro",
+    "name": "Macro Calculator",
+    "category": "Personal",
+    "description": "Scientific protein/carb/fat split",
+    "module": "macro-calculator",
+    "component": "MacroCalc"
+  },
+  {
+    "id": "bmi",
+    "name": "BMI",
+    "category": "Personal",
+    "description": "Body Mass Index",
+    "module": "bmi",
+    "component": "BmiCalc"
+  },
+  {
+    "id": "bmr",
+    "name": "BMR / TDEE",
+    "category": "Personal",
+    "description": "Daily calorie needs",
+    "module": "bmr-tdee",
+    "component": "BmrTdeeCalc"
+  },
+  {
+    "id": "idealweight",
+    "name": "Ideal Weight",
+    "category": "Personal",
+    "description": "Devine/Hamwi/Robinson ±2 SD",
+    "module": "ideal-weight",
+    "component": "IdealWeightCalc"
+  },
+  {
+    "id": "numbase",
+    "name": "Number Base",
+    "category": "Convert",
+    "description": "Bin / Oct / Dec / Hex",
+    "module": "number-base",
+    "component": "NumberBaseCalc"
+  },
+  {
+    "id": "random",
+    "name": "Random Generator",
+    "category": "Personal",
+    "description": "Dice, coin, pick from list",
+    "module": "random-generator",
+    "component": "RandomGeneratorCalc"
+  },
+  {
+    "id": "moon",
+    "name": "Moon Phase Tracker",
+    "category": "Personal",
+    "description": "Live moon phase for your location",
+    "module": "moon-phase",
+    "component": "MoonPhaseCalc"
+  },
+  {
+    "id": "age",
+    "name": "Age Calculator",
+    "category": "Personal",
+    "description": "Exact age in y/m/d",
+    "module": "age",
+    "component": "AgeCalc"
+  }
+]

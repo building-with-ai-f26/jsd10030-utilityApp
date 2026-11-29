@@ -1,5 +1,6 @@
-import { defineConfig } from 'vite';
+import { defineConfig, mergeConfig } from 'vite';
 import { fileURLToPath } from 'node:url';
+import { catalogConfig } from './catalog/vite.js';
 import { validateAccountConfig } from './account-config.js';
 validateAccountConfig(process.env);
 
@@ -8,7 +9,7 @@ if (!apiOrigin || new URL(apiOrigin).protocol !== 'https:' || new URL(apiOrigin)
   throw new Error('Set VITE_API_ORIGIN to the verified HTTPS backend origin (no path or trailing slash) before publishing.');
 }
 
-export default defineConfig({
+export default defineConfig(mergeConfig(catalogConfig(), {
   define: {
     'import.meta.env.VITE_API_ORIGIN': JSON.stringify(apiOrigin),
     'import.meta.env.VITE_SUPABASE_URL': JSON.stringify(process.env.VITE_SUPABASE_URL || ''),
@@ -25,4 +26,4 @@ export default defineConfig({
     outDir: 'docs/app',
     emptyOutDir: true,
   },
-});
+}));

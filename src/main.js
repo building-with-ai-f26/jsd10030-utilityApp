@@ -35,8 +35,12 @@ let historyRevision = 0;
 let privateSaving = false;
 let openedBill = null;
 function setOpenedBill(saved) { openedBill = saved; }
+// Only marked fields use their hint as the calculation default. The subtotal is required.
+function billFieldValue(field) {
+  return field.value === '' && field.hasAttribute('data-default-hint') ? field.placeholder : field.value;
+}
 function inputs() {
-  const values = Object.fromEntries(['destination', 'currency', ...fields, 'splitMode'].map(key => [key, form.elements[key].value]));
+  const values = Object.fromEntries(['destination', 'currency', ...fields, 'splitMode'].map(key => [key, billFieldValue(form.elements[key])]));
   if (values.splitMode === 'by_person') values.personSubtotals = [...personFields.querySelectorAll('input')].map(field => field.value);
   return values;
 }
@@ -116,7 +120,7 @@ function clearResult() {
 function syncPersonFields() {
   personSection.hidden = splitMode.value !== 'by_person';
   if (personSection.hidden) return;
-  const countText = form.elements.diners.value.trim();
+  const countText = billFieldValue(form.elements.diners).trim();
   const count = /^\d+$/.test(countText) && Number(countText) >= 1 && Number(countText) <= 1000 ? Number(countText) : 0;
   const existing = [...personFields.querySelectorAll('input')].map(input => input.value);
   personFields.replaceChildren();

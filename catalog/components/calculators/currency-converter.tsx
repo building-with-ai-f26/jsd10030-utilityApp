@@ -1,0 +1,66 @@
+import * as React from 'react'
+import { conversionCurrencies, createConversionLoader } from '../../../src/conversion.js'
+import { PalmCard, SectionTitle } from '../palm/primitives'
+
+function money(cents: number, currency: string) {
+  return new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(cents / 100)
+}
+
+export function CurrencyConverter() {
+  const [amount, setAmount] = React.useState('100')
+  const [base, setBase] = React.useState('USD')
+  const [target, setTarget] = React.useState('EUR')
+  const [message, setMessage] = React.useState('')
+  const [busy, setBusy] = React.useState(false)
+  const loader = React.useMemo(() => createConversionLoader(), [])
+  React.useEffect(() => () => loader.reset(), [loader])
+
+  function resetResult() {
+    loader.reset()
+    setMessage('')
+    setBusy(false)
+  }
+  async function convert(event: React.FormEvent) {
+    event.preventDefault()
+    const value = amount.trim()
+    if (!/^\d{1,9}(?:\.\d{1,2})?$/.test(value)) {
+      setMessage('Enter an amount with up to nine digits and two decimal places.')
+      return
+    }
+    const [whole, fraction = ''] = value.split('.')
+    const cents = Number(whole) * 100 + Number(fraction.padEnd(2, '0'))
+    if (base === target) {
+      setMessage(money(cents, base) + ' = ' + money(cents, target))
+      return
+    }
+    setBusy(true)
+    setMessage('Looking up the reference rate…')
+    try {
+      const result = await loader.load({ totalCents: cents, base, target })
+      if (!result) return
+      setMessage(money(cents, base) + ' = ' + money(result.convertedCents, target) +
+        ' · 1 ' + base + ' = ' + result.rate + ' ' + target + ' · Rate dated ' + result.rateDate)
+      setBusy(false)
+    } catch (error) {
+      setBusy(false)
+      setMessage(error instanceof Error ? error.message : 'Could not load the rate. Try again.')
+    }
+  }
+  return <PalmCard className="p-5">
+    <SectionTitle kicker="Convert">Currency converter</SectionTitle>
+    <form className="exchange" onSubmit={convert}>
+      <label>Amount<input inputMode="decimal" value={amount} onChange={e => { resetResult(); setAmount(e.target.value) }} /></label>
+      <div className="exchange-pair">
+        <label>From<select value={base} onChange={e => { resetResult(); setBase(e.target.value) }}>
+          {['USD', 'GBP', 'EUR'].map(c => <option key={c}>{c}</option>)}
+        </select></label>
+        <label>To<select value={target} onChange={e => { resetResult(); setTarget(e.target.value) }}>
+          {conversionCurrencies.map((c: string) => <option key={c}>{c}</option>)}
+        </select></label>
+      </div>
+      <button className="primary-action" disabled={busy}>Convert amount</button>
+      <output aria-live="polite">{message}</output>
+      <p>Estimates use Frankfurter reference rates. Your bank or card may use a different rate.</p>
+    </form>
+  </PalmCard>
+}

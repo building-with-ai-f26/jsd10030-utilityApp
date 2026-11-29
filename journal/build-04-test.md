@@ -64,3 +64,10 @@ Optional working notes. Publish your required build log on `docs/index.html`; no
 - PostHog showed `calculation_succeeded`, `result_saved` and `saved_details_opened`.
 - I opened the replay and saw a tap indicator and masked text.
 - This was my own rehearsal, not an outside-user test.  Outside testers completed: 0.  Tomorrow’s outside testing remains planned.
+
+
+### November 29 — Simran feedback and review build
+
+Simran reported that she wanted the starting values, such as 0.00, to clear when she tapped a tipping field. In the review build, the example disappears on focus and the first digit goes into an empty field. A value the user already typed stays available for editing. In my browser checks, an $80 subtotal plus $8 tax and a 20% tip still split to $52 per person. Simran’s feedback is recorded here as a reported observation. A follow-up from Simran and a matched PostHog replay are still pending.
+
+The browser checks above are reported in the supplied update note; they were not rerun by Codex during patch application.  I chose the catalog icon layout as my own product decision, not as a request from Simran.  This note does not change the outside-tester count, actual hours or spending.

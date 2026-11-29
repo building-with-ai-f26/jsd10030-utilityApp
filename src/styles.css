@@ -53,3 +53,5 @@ button:disabled { background:#dce5df; color:#50645a; cursor:not-allowed; }
 #person-subtotals legend { font-weight:600; padding:0 6px; }
 #person-fields { max-height:480px; overflow-y:auto; padding:4px; }
 .results li { overflow-wrap:anywhere; }
+
+#calculator input:focus::placeholder { opacity:0; }

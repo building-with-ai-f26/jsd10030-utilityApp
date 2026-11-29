@@ -28,8 +28,10 @@ Optional working notes. Publish your required build log on `docs/index.html`; no
 ## 5. What it cost
 - **Agent / Token spend this week:** `$___`
 - **Hosting / API runtime spend this week:** `$___`
-- **Your hours spent this week:** `___ hrs`
-- **Cumulative project spend to date:** `$___`
+- **Your hours spent this week:** 4 hours (1 hour November 28 + 3 hours November 29).
+- **Total Build 4 spending:** $7 ($2 November 28 + $5 November 29); category unspecified.
+- **Cumulative project spend to date:** $64.
+- **Cumulative recorded project time:** 14 hours 20 minutes.
 
 ## 6. Pod Critique Sign-off
 - **Tested by podmate(s):** 
@@ -118,7 +120,7 @@ For PRD v4, keep guest calculation, splitting and saving available from the main
 
 Jiwan reported the completion count and confirmed how the sessions were run. One masked mobile replay has been reviewed. Two replay reviews remain open. The builder’s Mac screenshot shows the reopened HKD 128 bill with HKD 64 per diner.
 
-Saturday, November 28 actuals were 1 hour and $2. Sunday’s actuals remain open.
+I spent 1 hour and $2 on Saturday, November 28, and 3 hours and $5 on Sunday, November 29, 2026.  Build 4 totals are 4 hours and $7, counting Saturday once.  Cumulative recorded project totals are 14 hours 20 minutes and $64.  The Build 4 spending category remains unspecified.
 
 ### November 29 · PostHog replay notes and tester feedback
 

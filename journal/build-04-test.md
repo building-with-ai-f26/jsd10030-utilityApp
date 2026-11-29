@@ -56,3 +56,11 @@ Optional working notes. Publish your required build log on `docs/index.html`; no
 **Actual hours:**
 
 **Actual spending:**
+
+
+### November 28 builder rehearsal — observed results
+
+- I saved the $104 bill as a guest, refreshed, reopened it and confirmed $52 per diner.
+- PostHog showed `calculation_succeeded`, `result_saved` and `saved_details_opened`.
+- I opened the replay and saw a tap indicator and masked text.
+- This was my own rehearsal, not an outside-user test.  Outside testers completed: 0.  Tomorrow’s outside testing remains planned.

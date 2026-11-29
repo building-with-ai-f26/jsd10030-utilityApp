@@ -71,3 +71,41 @@ Optional working notes. Publish your required build log on `docs/index.html`; no
 Simran reported that she wanted the starting values, such as 0.00, to clear when she tapped a tipping field. In the review build, the example disappears on focus and the first digit goes into an empty field. A value the user already typed stays available for editing. In my browser checks, an $80 subtotal plus $8 tax and a 20% tip still split to $52 per person. Simran’s feedback is recorded here as a reported observation. A follow-up from Simran and a matched PostHog replay are still pending.
 
 The browser checks above are reported in the supplied update note; they were not rerun by Codex during patch application.  I chose the catalog icon layout as my own product decision, not as a request from Simran.  This note does not change the outside-tester count, actual hours or spending.
+
+### November 29 · Travel Tipping in landscape
+
+Aman reported that it was hard to follow the bill form and results in two columns in landscape. He suggested independently scrolling panels or a single form with paired inputs and results at the end. I chose the single form so a diner can read down the page from the bill to their share.
+
+Before the change, the result panel sat beside the inputs on an 844 × 390 viewport. In the review build, subtotal and charges share a row, followed by tip and diner count. On narrow phones the fields stack. A valid calculation moves focus to the result heading. Browser checks at six viewport sizes reproduced a $104 total and $52 per diner, and a $30/$50 by-person split yielded $39/$65 after tax and tip.
+
+Source: Aman’s reported feedback. The layout checks above are builder checks. An uncoached session, a matching PostHog replay, and Aman’s follow-up on the revision are unverified.
+
+### November 29 · On-demand information in Travel Tipping
+
+Mandy sent two annotated mobile screenshots. She said the description text made the app feel cumbersome and suggested an information icon to the right of each heading. She marked “Save here or across devices” and “Restaurant guidance.”
+
+The review build puts an information button beside each of those headings. One opens the explanation of guest and account storage. The other opens the selected destination’s tipping guidance, source link, and review date. On a 390 × 844 browser viewport, the bill subtotal appeared 430 CSS pixels higher than in the preceding landscape-layout build.
+
+In browser checks, both panels opened by tap and keyboard and closed with Close, Escape, or a tap outside. Changing the destination from the US to France updated the guidance and source. The $104 bill still split to $52 per diner. These checks were run by the builder. Mandy provided the screenshots and feedback. The likely corresponding public-app replay is documented below. Mandy’s screenshots identify the descriptions she wanted to shorten.
+
+### November 29 · Hong Kong bills and Mandy’s device feedback
+
+Mandy reported that the published app worked on an Android tablet and in Firefox. Her screenshots show the result area and the target-currency menu. She pointed out that she could select HKD for the conversion estimate but could not choose Hong Kong or enter an HKD bill in the initial form. This is a second finding from Mandy. The screenshots do not establish that she saved or reopened a bill.
+
+The revised Travel Tipping form offers Hong Kong under Destination and HKD under Bill currency. A traveler can choose them independently. The guidance links to the Hong Kong Tourism Board’s [Dining Charges section](https://www.discoverhongkong.com/eng/travel-guide/traveller-essentials.html). It asks diners to check the receipt for the service charge before adding more.
+
+In builder checks at phone and tablet sizes, an HKD 800 subtotal plus HKD 80 in service charges split to HKD 440 each for two diners with zero additional tip. After a refresh the saved guest trip still showed HKD. The conversion check used a test rate. A follow-up from Mandy on the revised form remains open.
+
+Replay review on November 29: The selected 1 minute 38 second public-app recording has the same anonymous visitor ID as the 12:15:19 p.m. New York pageview from Firefox on Android. The timing and device are consistent with Mandy’s messages. The masked replay shows the guidance card, bill fields, and results area coming into view. Mandy’s own screenshot shows the open target-currency list with HKD. The recording does not establish which option she selected, whether she saved a bill, or whether she received coaching.
+
+### November 29 · Phone check of Hong Kong bill entry and euro conversion
+
+The builder’s phone screenshots show Hong Kong selected as the destination, HKD as the bill currency, and the restaurant guidance collapsed behind its information button. An HKD 100.00 subtotal, HKD 8.00 in charges and an HKD 20.00 tip produced HKD 128.00 total and HKD 64.00 for each of two diners. Selecting Trip 1 enabled the save button. Saving and reopening this bill on the phone still need verification.
+
+The private preview displayed an exchange-service error when the builder selected EUR and tapped Convert total. On November 29 the deployed Render endpoint returned HTTP 403 for the private preview origin and HTTP 200 for the class site origin on the same EUR/HKD quote request. The deployed service returned a reference rate of 8.599 HKD per EUR. Only the currency pair was sent.
+
+A local backend revision adds an optional exact preview origin. The new regression test reproduced the original 403 and passed after the fix. The revised backend accepted the preview origin locally and retrieved a real provider quote. The local conversion produced EUR 14.89 for the HKD 128.00 bill. All 163 tests and the production build passed. Deployment to Render and a successful conversion from the hosted preview on the phone are pending. This was a builder check. Mandy’s follow-up on the revision remains open.
+
+**Bundle evidence provenance:** The browser, phone and replay observations above are reports supplied with this update, not fresh browser checks performed by Codex during the Mac installation.  Fresh automated and local HTTP results are recorded separately below.  Existing tester counts, actual hours and spending are preserved.
+
+**Fresh Mac installation checks (November 29):** Codex ran 163 passing tests, the production build and whitespace checks.  A separate patched local backend on port 3002 returned HTTP 200 and matching CORS headers for the class and preview origins on EUR/HKD, with rate 8.599 dated November 29; an unrelated origin returned HTTP 403.  Automated fresh-store loading retained HKD 880 total and HKD 440 per diner, and a real local backend conversion returned EUR 14.89 for HKD 128.  The local HTML offers Hong Kong and HKD.  Fresh browser save/refresh/reopen, information-panel interaction, layout and phone conversion checks remain pending; automated in-memory storage checks are not a browser refresh.  GitHub Pages and Render were not changed.

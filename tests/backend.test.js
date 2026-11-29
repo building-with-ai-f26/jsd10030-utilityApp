@@ -52,6 +52,29 @@ test('allows configured production origin and rejects other origins',async t=>{
   assert.equal((await request(undefined,{headers:{Origin:'https://other.example'}})).status,403);
 });
 
+test('the private preview can read the rate only when its exact origin is enabled', async t => {
+  const allowedOrigin = 'https://building-with-ai-f26.github.io';
+  const preview = 'https://utility-suite-catalog-jd.tinklingchub2.chatgpt.site';
+  const quote = { ...sample, base: 'EUR', quote: 'HKD' };
+  const options = { allowedOrigin, fetchImpl: async () => Response.json(quote) };
+  const path = '/api/rates?base=EUR&target=HKD';
+  const from = origin => ({ headers: { Origin: origin } });
+  const baseline = await run(t, { ...options, previewOrigin: '' });
+  assert.equal((await baseline(path, from(preview))).status, 403);
+
+  const review = await run(t, { ...options, previewOrigin: preview });
+  for (const origin of [allowedOrigin, preview]) {
+    const response = await review(path, from(origin));
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('Access-Control-Allow-Origin'), origin);
+    assert.equal(response.headers.get('Vary'), 'Origin');
+    assert.deepEqual(await response.json(), quote);
+  }
+  const unrelated = await review(path, from('https://another-preview.example'));
+  assert.equal(unrelated.status, 403);
+  assert.equal(unrelated.headers.get('Access-Control-Allow-Origin'), null);
+});
+
 test('health is independent of Frankfurter and available to platform probes', async t => {
   let calls = 0;
   const request = await run(t, { allowedOrigin: 'https://building-with-ai-f26.github.io', fetchImpl: async () => { calls++; throw new Error('offline'); } });

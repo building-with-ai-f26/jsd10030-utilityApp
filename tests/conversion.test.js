@@ -29,10 +29,29 @@ test('requests only the backend currency pair without bill amounts or credential
   assert.equal(result.target, 'EUR');
 });
 
-test('HKD target is supported without adding it as a calculator base currency', async () => {
+test('HKD remains supported as a conversion target', async () => {
   const result = await fetchConversion({ ...request, target: 'HKD' }, options({ ...sample, quote: 'HKD', rate: 7.8 }));
   assert.equal(result.convertedCents, 99840);
-  await assert.rejects(fetchConversion({ ...request, base: 'HKD' }, options(sample)), /supported/);
+});
+
+test('HKD bills convert using the published reverse pair, with one rounding to cents', async () => {
+  for (const target of ['EUR', 'USD', 'GBP']) {
+    const quote = { ...sample, base: target, quote: 'HKD', rate: 7.8 };
+    const result = await fetchConversion({ base: 'HKD', target, totalCents: 117 }, {
+      ...options(quote),
+      fetchImpl: async url => {
+        assert.equal(url, `${RATE_API}?base=${target}&target=HKD`);
+        return { ok: true, json: async () => quote };
+      },
+    });
+    assert.equal(result.convertedCents, 15);
+    assert.equal(result.rate, 1 / 7.8);
+    assert.equal(result.rateDate, quote.date);
+  }
+  const reverse = { ...request, base: 'HKD', target: 'USD', totalCents: 39 };
+  const quote = { ...sample, base: 'USD', quote: 'HKD', rate: 78 };
+  assert.equal((await fetchConversion(reverse, options(quote))).convertedCents, 1);
+  await assert.rejects(fetchConversion(reverse, options({ ...quote, base: 'EUR' })), /mismatched/);
 });
 
 test('rounds decimal rates to cents once, half up, including scientific notation', () => {

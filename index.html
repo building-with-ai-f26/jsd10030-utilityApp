@@ -15,9 +15,16 @@
       <p class="intro">Check local tipping guidance, choose an additional tip and share the bill fairly.</p>
     </header>
     <section class="card account-panel" id="account-panel" data-analytics-private aria-labelledby="account-title">
-      <h2 id="account-title">Save here or across devices</h2>
-      <p class="help">Guest trips stay on this device. Sign in to save new bills privately to your account and reopen them on another device. Existing guest trips are never uploaded automatically; importing is not included in this version.</p>
-      <p class="help">Sign-in credentials go to Supabase. Private saves send your trip names and bill snapshots there; analytics hides these account fields and bill details.</p>
+      <div class="section-heading">
+        <h2 id="account-title">Save here or across devices</h2>
+        <button type="button" class="info-toggle" popovertarget="account-info" aria-haspopup="dialog" aria-label="About saving trips"><span aria-hidden="true">i</span></button>
+      </div>
+      <div id="account-info" class="info-popup" popover role="dialog" aria-labelledby="account-info-title">
+        <h3 id="account-info-title">How trip saving works</h3>
+        <p>Guest trips stay in this browser. Sign in to save a new bill to your account and reopen it on another device. Existing guest trips stay here.</p>
+        <p>Supabase handles sign-in and stores the trip names and bill details you choose to save to your account. Analytics masks account fields and bill details.</p>
+        <button type="button" class="close-info" popovertarget="account-info" popovertargetaction="hide" autofocus>Close</button>
+      </div>
       <form id="account-form" data-analytics-private>
         <div class="row">
           <div><label for="account-email">Email</label><input id="account-email" data-analytics-private type="email" autocomplete="username" required></div>
@@ -36,23 +43,36 @@
         <h2 id="calculator-title">Travel Tipping</h2>
         <form id="calculator" novalidate>
           <div class="row">
-            <div><label for="destination">Destination</label><select id="destination" name="destination"><option value="US">United States</option><option value="UK">United Kingdom</option><option value="FR">France</option></select></div>
-            <div><label for="currency">Currency</label><select id="currency" name="currency" aria-describedby="currency-help"><option value="USD">USD · US dollar</option><option value="GBP">GBP · British pound</option><option value="EUR">EUR · Euro</option></select></div>
+            <div><label for="destination">Destination</label><select id="destination" name="destination"><option value="US">United States</option><option value="UK">United Kingdom</option><option value="FR">France</option><option value="HK">Hong Kong</option></select></div>
+            <div><label for="currency">Bill currency</label><select id="currency" name="currency" aria-describedby="currency-help"><option value="USD">USD · US dollar</option><option value="GBP">GBP · British pound</option><option value="EUR">EUR · Euro</option><option value="HKD">HKD · Hong Kong dollar</option></select></div>
           </div>
           <p class="help" id="currency-help">Currency changes the display only. It does not convert amounts. Enter all amounts in the selected currency. Changing destination updates guidance only.</p>
           <aside class="guidance" aria-labelledby="guidance-title">
-            <h3 id="guidance-title">Restaurant guidance</h3>
-            <p id="guidance-text"></p>
-            <p class="help"><a id="guidance-source" data-analytics-action="open_guidance"></a><br>Reviewed <time id="reviewed"></time></p>
+            <div class="section-heading">
+              <h3 id="guidance-title">Restaurant guidance</h3>
+              <button type="button" class="info-toggle" popovertarget="guidance-info" aria-haspopup="dialog" aria-label="About restaurant guidance"><span aria-hidden="true">i</span></button>
+            </div>
+            <div id="guidance-info" class="info-popup" popover role="dialog" aria-labelledby="guidance-title">
+              <h4>Local tipping customs</h4>
+              <p id="guidance-text"></p>
+              <p class="help"><a id="guidance-source" data-analytics-action="open_guidance"></a><br>Reviewed <time id="reviewed"></time></p>
+              <button type="button" class="close-info" popovertarget="guidance-info" popovertargetaction="hide" autofocus>Close</button>
+            </div>
           </aside>
-          <label for="subtotal">Bill subtotal before tax</label>
-          <input id="subtotal" name="subtotal" inputmode="decimal" placeholder="100.00" aria-describedby="subtotal-help subtotal-error">
-          <p class="help" id="subtotal-help">Use the receipt subtotal before tax and separately listed charges. If service or tax is already embedded in an amount, do not enter it again below. Tip uses exactly this subtotal.</p>
-          <p class="error" id="subtotal-error"></p>
-          <label for="charges">Tax / service charges to add</label>
-          <input id="charges" name="charges" inputmode="decimal" placeholder="0.00" data-default-hint aria-describedby="charges-help charges-error">
-          <p class="help" id="charges-help">Enter only charges not already in the subtotal. Check included gratuity or service before adding a tip; another tip is not automatically required.</p>
-          <p class="error" id="charges-error"></p>
+          <div class="row">
+            <div>
+              <label for="subtotal">Bill subtotal before tax</label>
+              <input id="subtotal" name="subtotal" inputmode="decimal" placeholder="100.00" aria-describedby="subtotal-help subtotal-error">
+              <p class="help" id="subtotal-help">Use the receipt subtotal before tax and separately listed charges. If service or tax is already embedded in an amount, do not enter it again below. Tip uses exactly this subtotal.</p>
+              <p class="error" id="subtotal-error"></p>
+            </div>
+            <div>
+              <label for="charges">Tax / service charges to add</label>
+              <input id="charges" name="charges" inputmode="decimal" placeholder="0.00" data-default-hint aria-describedby="charges-help charges-error">
+              <p class="help" id="charges-help">Enter only charges not already in the subtotal. Check included gratuity or service before adding a tip; another tip is not automatically required.</p>
+              <p class="error" id="charges-error"></p>
+            </div>
+          </div>
           <div class="row">
             <div><label for="tipPercent">Additional tip (%)</label><input id="tipPercent" name="tipPercent" inputmode="decimal" placeholder="0" data-default-hint aria-describedby="tip-help tipPercent-error"><p class="error" id="tipPercent-error"></p></div>
             <div><label for="diners">Number of diners</label><input id="diners" name="diners" inputmode="numeric" placeholder="1" data-default-hint aria-describedby="diners-error"><p class="error" id="diners-error"></p></div>
@@ -69,7 +89,7 @@
           <fieldset id="person-subtotals" data-analytics-private hidden>
             <legend>Each diner’s subtotal</legend>
             <p class="help" id="person-help">Use the bill currency and exclude separately added charges. These subtotals must add up exactly to the bill subtotal. Individual zeros are allowed; the combined subtotal must be positive.</p>
-            <div id="person-fields"></div>
+            <div id="person-fields" class="row"></div>
             <p class="error" id="personSubtotals-error" role="status"></p>
           </fieldset>
           <button type="submit" data-analytics-action="calculate">Calculate &amp; split</button>
@@ -77,7 +97,7 @@
         </form>
       </section>
       <section class="card results" aria-labelledby="results-title" aria-live="polite" aria-atomic="true">
-        <p class="eyebrow">The breakdown</p><h2 id="results-title">Your result</h2>
+        <p class="eyebrow">The breakdown</p><h2 id="results-title" tabindex="-1">Your result</h2>
         <div id="result-content" data-analytics-private><p class="muted">Enter your bill and select Calculate &amp; split to see the tip, total and each person's share.</p></div>
         <section class="conversion-controls" aria-labelledby="conversion-title">
           <h3 id="conversion-title">Convert total · reference-rate estimate</h3>

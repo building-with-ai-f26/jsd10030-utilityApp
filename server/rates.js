@@ -6,7 +6,9 @@ const bases = ['USD', 'GBP', 'EUR'];
 const targets = [...bases, 'HKD'];
 
 export function createRateServer({ fetchImpl = globalThis.fetch, timeoutMs = 8000,
-  now = () => new Date(), allowedOrigin = process.env.ALLOWED_ORIGIN } = {}) {
+  now = () => new Date(), allowedOrigin = process.env.ALLOWED_ORIGIN,
+  previewOrigin = process.env.PREVIEW_ORIGIN } = {}) {
+  const allowedOrigins = new Set([allowedOrigin, previewOrigin].filter(Boolean));
   return createServer(async (req, res) => {
     const reply = (status, data) => {
       if (!res.destroyed) res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(JSON.stringify(data));
@@ -14,8 +16,8 @@ export function createRateServer({ fetchImpl = globalThis.fetch, timeoutMs = 800
     const url = new URL(req.url, 'http://localhost');
     if (url.pathname === '/health' && req.method === 'GET') return reply(200, { status: 'ok' });
     const origin = req.headers.origin;
-    if (origin && allowedOrigin) {
-      if (origin !== allowedOrigin) return reply(403, { error: 'Origin is not allowed.' });
+    if (origin && allowedOrigins.size > 0) {
+      if (!allowedOrigins.has(origin)) return reply(403, { error: 'Origin is not allowed.' });
       res.setHeader('Access-Control-Allow-Origin', origin);
       res.setHeader('Vary', 'Origin');
     }

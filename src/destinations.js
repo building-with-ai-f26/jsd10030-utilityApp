@@ -21,4 +21,11 @@ export const destinations = {
     url: 'https://www.economie.gouv.fr/dgccrf/les-fiches-pratiques/pourboire',
     reviewed: '2026-11-07',
   },
+  HK: {
+    name: 'Hong Kong', currency: 'HKD',
+    guidance: 'Most restaurants in Hong Kong add a 10% service charge. Some cafés and diners leave it off. Check your receipt before entering a service charge or choosing an additional tip.',
+    source: 'Hong Kong Tourism Board · Dining charges',
+    url: 'https://www.discoverhongkong.com/eng/travel-guide/traveller-essentials.html',
+    reviewed: '2026-11-29',
+  },
 };

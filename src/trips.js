@@ -1,4 +1,6 @@
 import { calculate } from './tipping.js';
+import { destinations } from './destinations.js';
+import { conversionCurrencies } from './conversion.js';
 
 export const STORAGE_KEY = 'utility-suite.trips.v1';
 const inputKeys = ['destination', 'currency', 'subtotal', 'charges', 'tipPercent', 'diners'];
@@ -6,7 +8,7 @@ const resultKeys = ['subtotalCents', 'chargesCents', 'tipCents', 'totalCents', '
 const clone = value => JSON.parse(JSON.stringify(value));
 const invalid = () => { throw new Error('Saved data is damaged or uses an unsupported version. It has not been overwritten. The calculator still works.'); };
 function normalizedInputs(inputs) {
-  if (!inputs || !['US', 'UK', 'FR'].includes(inputs.destination) || !['USD', 'GBP', 'EUR'].includes(inputs.currency)) {
+  if (!inputs || !Object.hasOwn(destinations, inputs.destination) || !conversionCurrencies.includes(inputs.currency)) {
     throw new Error('Choose a supported destination and currency.');
   }
   if (!inputKeys.every(key => typeof inputs[key] === 'string')) throw new Error('Calculation inputs are invalid.');

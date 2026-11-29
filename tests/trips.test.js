@@ -14,6 +14,18 @@ test('empty history loads without writing anything', () => {
   assert.deepEqual(store.load(), { version: 1, trips: [], results: [] });
   assert.equal(values.size, 0);
 });
+test('an HKD bill reopens alongside an older USD bill with both original currencies', () => {
+  const { store, factory } = setup();
+  const trip = store.createTrip('Travel');
+  store.save(trip.id, prepareCalculation(inputs()), inputs());
+  const bill = { ...inputs(), destination: 'HK', currency: 'HKD', subtotal: '800', charges: '80', tipPercent: '0', diners: '2' };
+  store.save(trip.id, prepareCalculation(bill), bill);
+  const [oldBill, newBill] = factory().load().results;
+  assert.equal(oldBill.inputs.currency, 'USD');
+  assert.deepEqual(newBill.inputs, bill);
+  assert.deepEqual(newBill.result.shares, [44000, 44000]);
+  assert.equal(prepareCalculation({ ...bill, currency: 'USD' }).inputs.destination, 'HK');
+});
 test('create trip trims name and rejects empty, long or duplicate names', () => {
   const { store } = setup();
   assert.equal(store.createTrip(' Paris ').name, 'Paris');

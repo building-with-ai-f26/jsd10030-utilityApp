@@ -132,7 +132,9 @@ function syncPersonFields() {
     input.setAttribute('data-analytics-private', '');
     input.setAttribute('aria-describedby', `person-help person-${index}-error`);
     const error = document.createElement('p'); error.id = `person-${index}-error`; error.className = 'error';
-    personFields.append(label, input, error);
+    const field = document.createElement('div');
+    field.append(label, input, error);
+    personFields.append(field);
   }
   document.querySelector('#personSubtotals-error').textContent = '';
 }
@@ -165,6 +167,7 @@ form.addEventListener('submit', (event) => {
   currentCalculation = prepareCalculation(inputs());
   resetConversion();
   renderResult(content, result, currency.value);
+  document.querySelector('#results-title').focus();
   analytics.track('calculation_succeeded');
   updateSaveButton();
 });

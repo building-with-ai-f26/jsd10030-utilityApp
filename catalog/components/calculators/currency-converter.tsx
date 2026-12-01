@@ -40,7 +40,9 @@ export function CurrencyConverter() {
     setBusy(true)
     setMessage('Looking up the reference rate…')
     try {
-      const result = await loader.load({ totalCents: cents, base, target })
+      const result = await loader.load({ totalCents: cents, base, target }, () => {
+        setMessage('The rate service is taking longer than usual. Retrying…')
+      })
       if (!result) return
       setHasResult(true)
       setMessage(money(cents, base) + ' = ' + money(result.convertedCents, target) +

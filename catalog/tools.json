@@ -403,7 +403,7 @@
     "id": "idealweight",
     "name": "Ideal Weight",
     "category": "Personal",
-    "description": "Devine/Hamwi/Robinson ±2 SD",
+    "description": "Compare three reference weight formulas.",
     "module": "ideal-weight",
     "component": "IdealWeightCalc"
   },

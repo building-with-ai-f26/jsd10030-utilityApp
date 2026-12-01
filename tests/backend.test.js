@@ -93,3 +93,44 @@ test('local same-origin proxy requests still work with production CORS configure
   const res = await request(); assert.equal(res.status, 200); assert.deepEqual(await res.json(), sample);
   assert.equal(res.headers.get('access-control-allow-origin'), null);
 });
+
+test('warm pairs reuse validated metadata and refresh after the cache window', async t => {
+  let clock = new Date('2026-12-01T12:00:00Z');
+  let calls = 0;
+  const request = await run(t, { now: () => clock, fetchImpl: async () => {
+    calls++;
+    return Response.json({ ...sample, date: '2026-12-01', rate: 0.9 + calls / 100 });
+  } });
+  const first = await (await request()).json();
+  assert.deepEqual(await (await request()).json(), first);
+  assert.equal(calls, 1);
+  clock = new Date('2026-12-01T12:16:00Z');
+  assert.notEqual((await (await request()).json()).rate, first.rate);
+  assert.equal(calls, 2);
+});
+
+test('failed and invalid quotes never seed the rate cache', async t => {
+  let calls = 0;
+  const request = await run(t, { fetchImpl: async () => Response.json(++calls === 1
+    ? { ...sample, rate: -1 } : sample) });
+  assert.equal((await request()).status, 502);
+  assert.deepEqual(await (await request()).json(), sample);
+  assert.deepEqual(await (await request()).json(), sample);
+  assert.equal(calls, 2);
+});
+
+test('simultaneous requests share one provider lookup and refresh at midnight UTC', async t => {
+  let clock = new Date('2026-12-01T23:59:00Z');
+  let calls = 0;
+  const request = await run(t, { now: () => clock, fetchImpl: async () => {
+    calls++;
+    await new Promise(resolve => setTimeout(resolve, 20));
+    return Response.json(sample);
+  } });
+  const samePair = await Promise.all([request(), request(), request()]);
+  assert.deepEqual(samePair.map(response => response.status), [200, 200, 200]);
+  assert.equal(calls, 1);
+  clock = new Date('2026-12-02T00:00:00Z');
+  assert.equal((await request()).status, 200);
+  assert.equal(calls, 2);
+});

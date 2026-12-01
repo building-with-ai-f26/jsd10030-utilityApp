@@ -136,3 +136,45 @@ test('a current request failure is still reported', async () => {
   const loader = createConversionLoader(async () => { throw new Error('provider unavailable'); });
   await assert.rejects(loader.load(request), /provider unavailable/);
 });
+
+test('transient gateway failure retries once and preserves the dated quote', async () => {
+  let calls = 0;
+  let retries = 0;
+  const result = await fetchConversion(request, { ...options(sample), onRetry: () => retries++,
+    fetchImpl: async () => ++calls === 1 ? { ok: false, status: 503 } : Response.json(sample) });
+  assert.equal(calls, 2);
+  assert.equal(retries, 1);
+  assert.equal(result.rateDate, sample.date);
+  assert.equal(result.convertedCents, 11520);
+});
+
+test('a timed out first attempt can recover, while permanent errors are not retried', async () => {
+  let calls = 0;
+  const recovered = await fetchConversion(request, { ...options(sample), timeoutMs: 30,
+    fetchImpl: () => ++calls === 1 ? new Promise(() => {}) : Promise.resolve(Response.json(sample)) });
+  assert.equal(recovered.rate, sample.rate);
+  for (const status of [404, 422, 429]) {
+    calls = 0;
+    await assert.rejects(fetchConversion(request, { fetchImpl: async () => { calls++; return { ok: false, status }; } }));
+    assert.equal(calls, 1);
+  }
+});
+
+test('two failed gateway attempts surface an error and stop', async () => {
+  let calls = 0;
+  await assert.rejects(fetchConversion(request, {
+    fetchImpl: async () => { calls++; return { ok: false, status: 504 }; },
+  }), /could not complete/);
+  assert.equal(calls, 2);
+});
+
+test('changing the inputs during retry cannot return or retry the old quote', async () => {
+  const controller = new AbortController();
+  let calls = 0;
+  await assert.rejects(fetchConversion(request, {
+    signal: controller.signal,
+    onRetry: () => controller.abort(),
+    fetchImpl: async () => { calls++; throw new TypeError('offline'); },
+  }), { name: 'AbortError' });
+  assert.equal(calls, 1);
+});

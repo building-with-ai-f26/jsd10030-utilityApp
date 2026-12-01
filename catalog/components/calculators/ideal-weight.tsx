@@ -28,7 +28,7 @@ export function IdealWeightCalc() {
         </span>
       </SectionTitle>
       <p className="text-xs text-muted-foreground -mt-2 mb-4">
-        Reference body weight from the Devine, Hamwi and Robinson formulas, plus a ±2 SD healthy range.
+        Compare reference weight estimates from the Devine, Hamwi and Robinson formulas.
       </p>
 
       <div className="space-y-3">
@@ -55,8 +55,8 @@ export function IdealWeightCalc() {
 
       <div className="mt-5">
         <PalmDisplay
-          label="Healthy Range (±2 SD)"
-          value={`${formatNumber(r.sdRange.low, 1)} – ${formatNumber(r.sdRange.high, 1)} kg`}
+          label="Range of formula estimates"
+          value={`${formatNumber(r.low, 1)} – ${formatNumber(r.high, 1)} kg`}
           sub={`Average of 3 formulas = ${formatNumber(r.average, 1)} kg`}
         />
         <div className="px-1">
@@ -64,12 +64,6 @@ export function IdealWeightCalc() {
           <ResultRow label="Hamwi" value={`${formatNumber(r.hamwi, 1)} kg`} />
           <ResultRow label="Robinson" value={`${formatNumber(r.robinson, 1)} kg`} />
           <ResultRow label="Average" value={`${formatNumber(r.average, 1)} kg`} />
-          <ResultRow label="Std Deviation" value={`${formatNumber(r.sd, 1)} kg`} />
-          <ResultRow label="Low (−2 SD)" value={`${formatNumber(r.sdRange.low, 1)} kg`} highlight />
-          <ResultRow label="High (+2 SD)" value={`${formatNumber(r.sdRange.high, 1)} kg`} highlight />
-        </div>
-        <div className="text-[11px] text-muted-foreground/70 mt-2 leading-snug">
-          ±2 SD covers ≈ 95 % of the healthy population — values outside this range warrant a closer look.
         </div>
       </div>
     </PalmCard>

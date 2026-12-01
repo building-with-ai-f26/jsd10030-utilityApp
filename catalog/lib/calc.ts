@@ -121,34 +121,7 @@ export function emi(p: number, annualRate: number, months: number) {
   return { emi: emiVal, totalInterest, totalPayment, schedule }
 }
 
-/* ===== Loan Eligibility =====
- * FOIR-based heuristic: max monthly EMI = (income - obligations) * foir%
- * Then back-calculate principal from EMI formula.
- */
-export function loanEligibility(
-  monthlyIncome: number,
-  monthlyObligations: number,
-  annualRate: number,
-  months: number,
-  foir = 0.5,
-) {
-  const available = Math.max(0, monthlyIncome - monthlyObligations)
-  const maxEmi = available * foir
-  const r = annualRate / 12 / 100
-  let maxPrincipal = 0
-  if (r === 0) {
-    maxPrincipal = maxEmi * months
-  } else {
-    maxPrincipal = (maxEmi * (Math.pow(1 + r, months) - 1)) / (r * Math.pow(1 + r, months))
-  }
-  return {
-    availableMonthly: available,
-    maxEmi,
-    maxPrincipal,
-    totalPayment: maxEmi * months,
-    totalInterest: maxEmi * months - maxPrincipal,
-  }
-}
+export { loanEligibility } from './loan-eligibility.js'
 
 /* ===== Tip ===== */
 export function tip(bill: number, tipPercent: number, people: number) {

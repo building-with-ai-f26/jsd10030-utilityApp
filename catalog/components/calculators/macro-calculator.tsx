@@ -3,11 +3,10 @@ import { catalogSession } from '@/lib/catalog-session'
 import * as React from 'react'
 import {
   ACTIVITY_MULTIPLIERS,
-  bmrTdee,
   macros,
   type ActivityLevel,
 } from '@/lib/extra'
-import { formatNumber, n } from '@/lib/calc'
+import { formatNumber } from '@/lib/calc'
 import { Field, PalmCard, PalmDisplay, ResultRow, SectionTitle } from '@/components/palm/primitives'
 import { ResetButton } from '@/components/palm/reset-button'
 import { Apple } from 'lucide-react'
@@ -58,7 +57,7 @@ export function MacroCalc() {
     } catch { return 'kg' }
   })
   React.useEffect(() => { try { catalogSession.setItem(MACRO_WUNIT_KEY, unit) } catch {} }, [unit])
-  const [weight, setWeight] = React.useState('75')
+  const [weightEntry, setWeightEntry] = React.useState<{ text: string; unit: Unit }>({ text: '75', unit: 'kg' })
   const [height, setHeight] = React.useState('175')
   const [age, setAge] = React.useState('30')
   const [sex, setSex] = React.useState<Sex>('male')
@@ -90,7 +89,7 @@ export function MacroCalc() {
 
   const reset = () => {
     setUnit('kg')
-    setWeight('75')
+    setWeightEntry({ text: '75', unit: 'kg' })
     setHeight('175')
     setAge('30')
     setSex('male')
@@ -100,39 +99,19 @@ export function MacroCalc() {
     setWeeklyRate('0.5')
   }
 
-  const weightKg = unit === 'kg' ? n(weight) : n(weight) * LB_TO_KG
-
+  const enteredWeight = Number.parseFloat(weightEntry.text)
+  const weightKg = weightEntry.unit === 'kg' ? enteredWeight : enteredWeight * LB_TO_KG
+  const convertedWeight = unit === 'kg' ? weightKg : weightKg / LB_TO_KG
+  const weight = weightEntry.unit === unit ? weightEntry.text
+    : Number.isFinite(convertedWeight) ? String(Number(convertedWeight.toFixed(4))) : ''
   const showRate = goal !== 'maintain'
-  const rate = showRate ? n(weeklyRate) : 0
+  const r = macros(weightKg, Number.parseFloat(height), Number.parseFloat(age),
+    sex, activity, goal, diet, Number(weeklyRate))
 
-  const r = macros(
-    weightKg,
-    n(height),
-    n(age),
-    sex,
-    activity,
-    goal,
-    diet,
-    rate,
-  )
-
-  const { bmr, tdee } = bmrTdee(n(age), sex, weightKg, n(height), activity)
-  void bmr
-  void tdee
-
-  const safetyFloor = sex === 'female' ? 1200 : 1500
-  const belowFloor = r.targetCalories <= safetyFloor + 0.01
-
-  const switchUnit = (u: Unit) => {
-    if (u === unit) return
-    if (u === 'kg') {
-      setWeight(formatNumber(n(weight) * LB_TO_KG, 1))
-    } else {
-      setWeight(formatNumber(n(weight) / LB_TO_KG, 1))
-    }
-    setUnit(u)
-  }
-
+  // All three calorie rows display whole kcal and must add up at that precision.
+  const displayedDelta = r ? Math.round(r.targetCalories) - Math.round(r.tdee) : 0
+  const dietLabel = DIET_OPTIONS.find(option => option.value === diet)?.label
+  const goalLabel = GOAL_OPTIONS.find(option => option.value === goal)?.label
   return (
     <PalmCard className="palm-page-enter p-5">
       <SectionTitle kicker="Personal">
@@ -143,7 +122,7 @@ export function MacroCalc() {
         </span>
       </SectionTitle>
       <p className="text-xs text-muted-foreground -mt-2 mb-4">
-        Daily calorie and macro targets (protein / carbs / fat) from your TDEE, goal and chosen diet split.
+        Estimate daily calories, protein, carbs and fat from your activity and goal. For adults aged 18 and over.
       </p>
 
       <div className="space-y-3">
@@ -156,7 +135,7 @@ export function MacroCalc() {
                   type="number"
                   inputMode="decimal"
                   value={weight}
-                  onChange={(e) => setWeight(e.target.value)}
+                  onChange={(e) => setWeightEntry({ text: e.target.value, unit })}
                   className="palm-input w-full h-11 px-3 py-2 text-base font-medium tabular-nums pr-10"
                 />
                 <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground font-medium">
@@ -171,7 +150,8 @@ export function MacroCalc() {
               {(['kg', 'lb'] as Unit[]).map((u) => (
                 <button
                   key={u}
-                  onClick={() => switchUnit(u)}
+                  aria-pressed={unit === u}
+                  onClick={() => setUnit(u)}
                   className={
                     'palm-btn-ghost palm-pressable text-sm py-1.5 ' +
                     (unit === u ? 'ring-2 ring-[var(--palm-accent)]' : '')
@@ -189,12 +169,13 @@ export function MacroCalc() {
           <Field label="Age" suffix="yrs" value={age} onChange={setAge} />
         </div>
 
-        <label className="block">
+        <div role="group" aria-label="Sex">
           <div className="text-sm font-medium mb-1.5">Sex</div>
           <div className="grid grid-cols-2 gap-1">
             {(['male', 'female'] as Sex[]).map((s) => (
               <button
                 key={s}
+                aria-pressed={sex === s}
                 onClick={() => setSex(s)}
                 className={
                   'palm-btn-ghost palm-pressable text-sm py-1.5 capitalize ' +
@@ -205,7 +186,7 @@ export function MacroCalc() {
               </button>
             ))}
           </div>
-        </label>
+        </div>
 
         <label className="block">
           <div className="text-sm font-medium mb-1.5">Activity Level</div>
@@ -220,12 +201,13 @@ export function MacroCalc() {
           </select>
         </label>
 
-        <label className="block">
+        <div role="group" aria-label="Goal">
           <div className="text-sm font-medium mb-1.5">Goal</div>
           <div className="grid grid-cols-3 gap-1">
             {GOAL_OPTIONS.map((g) => (
               <button
                 key={g.value}
+                aria-pressed={goal === g.value}
                 onClick={() => setGoal(g.value)}
                 className={
                   'palm-btn-ghost palm-pressable text-sm py-1.5 ' +
@@ -236,14 +218,15 @@ export function MacroCalc() {
               </button>
             ))}
           </div>
-        </label>
+        </div>
 
-        <label className="block">
+        <div role="group" aria-label="Diet">
           <div className="text-sm font-medium mb-1.5">Diet</div>
           <div className="grid grid-cols-4 gap-1">
             {DIET_OPTIONS.map((d) => (
               <button
                 key={d.value}
+                aria-pressed={diet === d.value}
                 onClick={() => setDiet(d.value)}
                 className={
                   'palm-btn-ghost palm-pressable text-[11px] py-1.5 ' +
@@ -254,14 +237,14 @@ export function MacroCalc() {
               </button>
             ))}
           </div>
-        </label>
+        </div>
 
         {showRate && (
           <label className="block">
             <div className="flex items-center justify-between mb-1.5">
               <span className="text-sm font-medium">Weekly Rate</span>
               <span className="text-[11px] text-muted-foreground tabular-nums">
-                {formatNumber(r.weeklyRatePct, 2)}% / wk
+                {formatNumber(Number(weeklyRate), 2)}% / wk
               </span>
             </div>
             <input
@@ -269,7 +252,7 @@ export function MacroCalc() {
               min={0.1}
               max={1.5}
               step={0.05}
-              value={r.weeklyRatePct}
+              value={weeklyRate}
               onChange={(e) => setWeeklyRate(e.target.value)}
               className="w-full accent-[var(--palm-accent)]"
             />
@@ -281,28 +264,28 @@ export function MacroCalc() {
         )}
       </div>
 
-      <div className="mt-5">
-        <PalmDisplay
-          label="Daily Macros"
-          value={`${formatNumber(r.protein, 0)}P / ${formatNumber(r.carbs, 0)}C / ${formatNumber(r.fat, 0)}F g`}
-          sub={`${formatNumber(r.targetCalories, 0)} kcal · ${diet} split (${r.split.protein}/${r.split.carbs}/${r.split.fat})`}
-        />
-        <div className="px-1">
-          <ResultRow label="BMR" value={`${formatNumber(r.bmr, 0)} kcal`} />
-          <ResultRow label="TDEE" value={`${formatNumber(r.tdee, 0)} kcal`} sub={`× ${ACTIVITY_MULTIPLIERS[activity]} activity`} />
-          <ResultRow label="Target Calories" value={`${formatNumber(r.targetCalories, 0)} kcal`} highlight />
-          <ResultRow label="Daily Calorie Change" value={`${r.dailyCalorieChange >= 0 ? '+' : ''}${formatNumber(r.dailyCalorieChange, 0)} kcal`} />
-          <ResultRow label="Weekly Weight Change" value={`${goal === 'maintain' ? '0' : (goal === 'lose' ? '−' : '+')}${formatNumber(r.weeklyWeightChangeKg, 2)} kg/wk`} sub={`${formatNumber(r.weeklyRatePct, 2)}% of body weight`} />
-          <ResultRow label="Protein" value={`${formatNumber(r.protein, 0)} g`} sub={`${r.split.protein}% of cals`} />
-          <ResultRow label="Carbs" value={`${formatNumber(r.carbs, 0)} g`} sub={`${r.split.carbs}% of cals`} />
-          <ResultRow label="Fat" value={`${formatNumber(r.fat, 0)} g`} sub={`${r.split.fat}% of cals`} />
-        </div>
-        {belowFloor && (
-          <div className="text-[11px] text-[var(--palm-accent-bright)] mt-2 leading-snug border-l-2 border-[var(--palm-accent)] pl-2">
-            ⚠ Calorie target is at the safety floor ({safetyFloor} kcal) — do not eat less than this without medical advice.
+      {r ? (
+        <div className="mt-5">
+          <PalmDisplay
+            label="Daily Macros"
+            value={`${formatNumber(r.protein, 0)}P / ${formatNumber(r.carbs, 0)}C / ${formatNumber(r.fat, 0)}F g`}
+            sub={`${formatNumber(r.targetCalories, 0)} kcal · ${goalLabel} · ${dietLabel} (${r.split.protein}/${r.split.carbs}/${r.split.fat})`}
+          />
+          <div className="px-1">
+            <ResultRow label="BMR" value={`${formatNumber(r.bmr, 0)} kcal`} />
+            <ResultRow label="TDEE" value={`${formatNumber(r.tdee, 0)} kcal`} sub={`Estimated maintenance · ${ACTIVITY_MULTIPLIERS[activity]}× activity factor`} />
+            <ResultRow label="Target Calories" value={`${formatNumber(r.targetCalories, 0)} kcal`} highlight
+              sub={r.floorApplied ? `The calculator applied its minimum of ${formatNumber(r.minimum, 0)} kcal.` : undefined} />
+            <ResultRow label="Daily Calorie Change" value={`${displayedDelta > 0 ? '+' : ''}${formatNumber(displayedDelta, 0)} kcal`} sub="Target minus estimated maintenance, in whole kcal" />
+            <ResultRow label="Requested Weekly Change" value={`${goal === 'maintain' ? '0' : (goal === 'lose' ? '−' : '+') + formatNumber(r.weeklyWeightChangeKg, 2)} kg/wk`} sub={`${formatNumber(r.weeklyRatePct, 2)}% of body weight`} />
+            <ResultRow label="Protein" value={`${formatNumber(r.protein, 0)} g`} sub={`${r.split.protein}% of calories`} />
+            <ResultRow label="Carbs" value={`${formatNumber(r.carbs, 0)} g`} sub={`${r.split.carbs}% of calories`} />
+            <ResultRow label="Fat" value={`${formatNumber(r.fat, 0)} g`} sub={`${r.split.fat}% of calories`} />
           </div>
-        )}
-      </div>
+        </div>
+      ) : (
+        <p role="status" className="mt-5 text-sm">Enter a valid weight, height and adult age to see an estimate.</p>
+      )}
     </PalmCard>
   )
 }

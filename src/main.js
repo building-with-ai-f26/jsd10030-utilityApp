@@ -341,6 +341,8 @@ saveButton.addEventListener('click', () => {
   } catch (error) { saveStatus.textContent = error.message; }
   updateSaveButton();
 });
+// Recheck identity when browser Back restores a page cached before a Profile sign-out.
+window.addEventListener('pageshow', event => { if (event.persisted) window.location.reload(); });
 window.addEventListener('storage', event => { if (!privateTrips?.isPrivate() && (event.key === STORAGE_KEY || event.key === null)) refreshTrips(); });
 privateTrips = mountAccountUI({ onChange: changeTripStorage, getSelectedBill: () => {
   if (!privateTrips?.isPrivate() || !openedBill || openedBill.tripId !== historyTrip.value || document.querySelector('#saved-details').hidden) return null;

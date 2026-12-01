@@ -28,28 +28,7 @@ export function AgeCalc() {
     isNaN(targetDate.getTime()) ||
     targetDate.getTime() < birthDate.getTime()
 
-  let years = 0
-  let months = 0
-  let days = 0
-  let totalDays = 0
-  let nextBirthday: Date | null = null
-  let daysToBirthday = 0
-
-  if (!invalid) {
-    const r = ageCalc(birthDate, targetDate)
-    years = r.years
-    months = r.months
-    days = r.days
-    totalDays = r.totalDays
-
-    // Next birthday from target date.
-    const nb = new Date(targetDate.getFullYear(), birthDate.getMonth(), birthDate.getDate())
-    if (nb.getTime() < targetDate.getTime()) {
-      nb.setFullYear(nb.getFullYear() + 1)
-    }
-    nextBirthday = nb
-    daysToBirthday = Math.ceil((nb.getTime() - targetDate.getTime()) / 86_400_000)
-  }
+  const age = invalid ? null : ageCalc(birthDate, targetDate)
 
   return (
     <PalmCard className="palm-page-enter p-5">
@@ -62,6 +41,7 @@ export function AgeCalc() {
       </SectionTitle>
       <p className="text-xs text-muted-foreground -mt-2 mb-4">
         Exact age in years, months and days between two dates — plus a countdown to your next birthday.
+        {birth.endsWith('-02-29') && ' For February 29 birthdays, this calculator uses February 28 in other years.'}
       </p>
 
       <div className="space-y-3">
@@ -78,22 +58,22 @@ export function AgeCalc() {
       <div className="mt-5">
         <PalmDisplay
           label="Exact Age"
-          value={invalid ? '—' : `${years}y ${months}m ${days}d`}
-          sub={invalid ? 'Invalid input' : `${formatNumber(totalDays, 0)} total days lived`}
+          value={age ? `${age.years}y ${age.months}m ${age.days}d` : '—'}
+          sub={age ? `${formatNumber(age.totalDays, 0)} total days lived` : 'Invalid input'}
         />
         <div className="px-1">
-          <ResultRow label="Years" value={invalid ? '—' : String(years)} />
-          <ResultRow label="Months" value={invalid ? '—' : String(months)} />
-          <ResultRow label="Days" value={invalid ? '—' : String(days)} />
-          <ResultRow label="Total Days" value={invalid ? '—' : formatNumber(totalDays, 0)} />
+          <ResultRow label="Years" value={age ? String(age.years) : '—'} />
+          <ResultRow label="Months" value={age ? String(age.months) : '—'} />
+          <ResultRow label="Days" value={age ? String(age.days) : '—'} />
+          <ResultRow label="Total Days" value={age ? formatNumber(age.totalDays, 0) : '—'} />
           <ResultRow
             label="Next Birthday"
             value={
-              invalid || !nextBirthday
-                ? '—'
-                : nextBirthday.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
+              age
+                ? age.nextBirthday.toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' })
+                : '—'
             }
-            sub={invalid ? '' : `${daysToBirthday} days away`}
+            sub={age ? `${age.daysToBirthday} ${age.daysToBirthday === 1 ? 'day' : 'days'} away` : ''}
             highlight
           />
         </div>

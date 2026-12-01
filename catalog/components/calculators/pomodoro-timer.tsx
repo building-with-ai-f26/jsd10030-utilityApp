@@ -141,7 +141,7 @@ export function PomodoroTimerCalc() {
         </div>
       </div>
 
-      <div className="palm-display p-6 mb-4 text-center">
+      <div data-result-label="Time remaining" data-result-value={`${pad2(mm)}:${pad2(ss)}`} data-result-note={`${phase === 'work' ? 'Focus' : 'Break'} · cycle ${completedCycles + 1}`} className="palm-display p-6 mb-4 text-center">
         <div className="text-6xl font-semibold tabular-nums tracking-tight text-foreground">
           {pad2(mm)}:{pad2(ss)}
         </div>

@@ -1,8 +1,11 @@
 import * as React from 'react'
 import { createRoot } from 'react-dom/client'
-import { ArrowLeft, ArrowUpRight, Search, X, LayoutGrid } from 'lucide-react'
+import { ArrowLeft, ArrowUpRight, Search, X, LayoutGrid, CircleUserRound } from 'lucide-react'
 import tools from './tools.json'
 import * as toolIcons from './tool-icons'
+import { SavedResults, useResultAccount } from './components/history/saved-results'
+import { Profile } from './components/history/profile'
+import { profileLink, profileReturnLink, readCatalogRoute } from './lib/profile-route.js'
 import './calculator.css'
 import './catalog.css'
 
@@ -13,7 +16,8 @@ const components = new Map(tools.map(tool => {
   return [tool.id, React.lazy(async () => ({ default: (await load())[tool.component] }))]
 }))
 
-function currentTool() { return window.location.hash.slice(1) }
+const toolIds = new Set(components.keys())
+function currentRoute() { return readCatalogRoute(window.location.hash, toolIds) }
 
 class ToolBoundary extends React.Component<React.PropsWithChildren, { failed: boolean }> {
   state = { failed: false }
@@ -40,22 +44,26 @@ function ToolList({ items, essentials = false }: { items: typeof tools, essentia
 }
 
 function Catalog() {
-  const [active, setActive] = React.useState(currentTool)
+  const account = useResultAccount()
+  const [{ page: active, profile }, setRoute] = React.useState(currentRoute)
   const [category, setCategory] = React.useState('All')
   const [query, setQuery] = React.useState('')
   const main = React.useRef<HTMLElement>(null)
+  const source = React.useRef<HTMLDivElement>(null)
+  const viewingHistory = active === 'saved-results'
   const search = React.useRef<HTMLInputElement>(null)
   React.useEffect(() => {
-    const change = () => setActive(currentTool())
+    const change = () => setRoute(currentRoute())
     window.addEventListener('hashchange', change)
     return () => window.removeEventListener('hashchange', change)
   }, [])
   const tool = tools.find(item => item.id === active)
   React.useEffect(() => {
-    document.title = (tool?.name || 'All utilities') + ' · Utility Suite'
+    document.title = (profile ? 'Profile' : viewingHistory ? 'My results' : tool?.name || 'All utilities') + ' · Utility Suite'
     main.current?.focus({ preventScroll: true })
     window.scrollTo(0, 0)
-  }, [active, tool])
+  }, [active, profile, tool, viewingHistory])
+  const returnName = viewingHistory ? 'My results' : active === 'trips' ? 'Travel Tipping' : tool?.name ?? 'All utilities'
   const Component = components.get(active)
   const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean)
   const browseAll = category === 'All' && words.length === 0
@@ -67,13 +75,20 @@ function Catalog() {
   return <>
     <header className="topline"><div>
       <a href="#" className="wordmark"><LayoutGrid size={19} aria-hidden="true"/>Utility Suite</a>
+      <nav className="suite-nav" aria-label="Suite"><a className="trip-link" href="#saved-results">My results</a>
       <a href="../" className="trip-link">Travel Tipping &amp; saved trips <ArrowUpRight size={15} aria-hidden="true"/></a>
+      <a className="profile-link" href={profileLink(active)} aria-current={profile ? 'page' : undefined}>
+        <CircleUserRound size={18} aria-hidden="true"/> Profile</a></nav>
     </div></header>
-    <main className={active ? 'tool-shell' : 'directory'} tabIndex={-1} ref={main}>
+    <main className={active || profile ? 'tool-shell' : 'directory'} tabIndex={-1} ref={main}>
+      {profile && <Profile account={account} returnName={returnName} returnLink={profileReturnLink(active)}/>}
+      <div hidden={profile}>
       {active ? <>
         <a className="back-link" href="#"><ArrowLeft size={16} aria-hidden="true"/> All utilities</a>
-        {tool && Component ? <ToolBoundary key={active}>
-          <React.Suspense fallback={<p role="status">Opening {tool.name}…</p>}><Component/></React.Suspense>
+        {viewingHistory ? <><h1 className="history-title">My results</h1>{!profile && <SavedResults account={account} source={source}/>}</> : tool && Component ? <ToolBoundary key={active + account.draftVersion}>
+          <React.Suspense fallback={<p role="status">Opening {tool.name}…</p>}><div ref={source} data-analytics-private><Component/></div>
+            {!profile && tool.id !== 'qr' && <SavedResults account={account} source={source} tool={tool}/>}
+          </React.Suspense>
         </ToolBoundary> : <p role="status">This utility link does not match a tool in the catalog.</p>}
       </> : <>
         <h1>All utilities</h1>
@@ -98,6 +113,7 @@ function Catalog() {
         </> : matches.length ? <ToolList items={matches}/> :
           <p>No utilities match. <button className="clear-filters" onClick={() => { setCategory('All'); setQuery(''); search.current?.focus() }}>Clear filters</button></p>}
       </>}
+      </div>
     </main>
   </>
 }

@@ -11,17 +11,20 @@ export function CurrencyConverter() {
   const [base, setBase] = React.useState('USD')
   const [target, setTarget] = React.useState('EUR')
   const [message, setMessage] = React.useState('')
+  const [hasResult, setHasResult] = React.useState(false)
   const [busy, setBusy] = React.useState(false)
   const loader = React.useMemo(() => createConversionLoader(), [])
   React.useEffect(() => () => loader.reset(), [loader])
 
   function resetResult() {
     loader.reset()
+    setHasResult(false)
     setMessage('')
     setBusy(false)
   }
   async function convert(event: React.FormEvent) {
     event.preventDefault()
+    setHasResult(false)
     const value = amount.trim()
     if (!/^\d{1,9}(?:\.\d{1,2})?$/.test(value)) {
       setMessage('Enter an amount with up to nine digits and two decimal places.')
@@ -30,6 +33,7 @@ export function CurrencyConverter() {
     const [whole, fraction = ''] = value.split('.')
     const cents = Number(whole) * 100 + Number(fraction.padEnd(2, '0'))
     if (base === target) {
+      setHasResult(true)
       setMessage(money(cents, base) + ' = ' + money(cents, target))
       return
     }
@@ -38,6 +42,7 @@ export function CurrencyConverter() {
     try {
       const result = await loader.load({ totalCents: cents, base, target })
       if (!result) return
+      setHasResult(true)
       setMessage(money(cents, base) + ' = ' + money(result.convertedCents, target) +
         ' · 1 ' + base + ' = ' + result.rate + ' ' + target + ' · Rate dated ' + result.rateDate)
       setBusy(false)
@@ -59,7 +64,7 @@ export function CurrencyConverter() {
         </select></label>
       </div>
       <button className="primary-action" disabled={busy}>Convert amount</button>
-      <output aria-live="polite">{message}</output>
+      <output data-result-label="Conversion" data-result-value={hasResult ? message : undefined} aria-live="polite">{message}</output>
       <p>Estimates use Frankfurter reference rates. Your bank or card may use a different rate.</p>
     </form>
   </PalmCard>

@@ -76,3 +76,34 @@ body { margin: 0; min-height: 100vh; color: #193a2e; background: var(--palm-back
 .primary-action { border-radius: .5rem; padding: .7rem; font-weight: 650; cursor: pointer; }
 .exchange p { color: #4b5e52; font-size: .875rem; }
 @media (max-width: 420px) { .topline > div { gap: .5rem; } .trip-link { font-size: .75rem; } }
+
+.suite-nav { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: .45rem 1.3rem; }
+.history-title { font-size: 2.1rem; font-weight: 680; letter-spacing: -.035em; }
+.result-storage { margin-top: 1rem; padding: 1rem; border: 1px solid #cddbd1; border-radius: .8rem; background: #fff; overflow-wrap: anywhere; }
+.result-storage p, .result-storage label, .result-storage details { margin: .6rem 0; }
+.result-storage p:empty { margin: 0; }
+.result-storage label, .result-storage small { display: block; }
+.result-storage label small { display: inline; }
+.result-storage input, .result-storage select { display: block; width: 100%; margin: .35rem 0 .65rem; padding: .6rem; border: 1px solid #789686; border-radius: .4rem; }
+.result-storage small { color: #4a6255; }
+.result-storage a, .result-storage button:not(.primary-action) { color: #17573d; text-decoration: underline; }
+.result-storage summary, .result-storage button { cursor: pointer; }
+.result-storage summary { padding: .45rem 0; }
+.result-actions { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.result-actions button { min-height: 2.75rem; }
+.saved-entry { border-top: 1px solid #cddbd1; }
+.result-lines > div { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.2fr); gap: .7rem; border-bottom: 1px solid #e3eae5; padding: .45rem 0; }
+.result-lines dd { text-align: end; }
+
+.profile-link { display: inline-flex; align-items: center; gap: .45rem; min-height: 2.75rem; padding: .4rem .85rem; color: #17573d; border: 1px solid #8aa696; border-radius: .5rem; font-weight: 650; }
+.profile-link:hover, .profile-link[aria-current=page] { background: #e6f1ea; }
+.profile-card { max-width: 32rem; }
+.profile-card form { display: grid; gap: .4rem; }
+.profile-card .primary-action { min-height: 2.75rem; }
+.profile-card .primary-action:disabled { opacity: .7; cursor: wait; }
+.profile-email { display: block; margin-bottom: .8rem; font-size: 1.15rem; }
+.profile-links { display: flex; flex-wrap: wrap; gap: 1.2rem; margin: 1rem 0; color: #17573d; text-decoration: underline; }
+@media (max-width: 600px) {
+  .topline > div { flex-wrap: wrap; }
+  .suite-nav { justify-content: flex-start; gap: .5rem .85rem; }
+}

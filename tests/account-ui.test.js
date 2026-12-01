@@ -31,6 +31,9 @@ test('sign-in chooses private storage; sign-out clears owner synchronously and r
   assert.equal(h.credentials.email,'a@example.test');
   const pending=h.nodes['sign-out'].listeners.click();
   assert.equal(h.ui.isPrivate(),false);assert.equal(h.nodes['storage-mode'].value,'browser');
+  assert.equal(h.nodes['sign-out'].textContent,'Signing out…');
+  assert.equal(h.nodes['sign-out'].hidden,false);
+  assert.equal(h.nodes['sign-out'].disabled,true);
   assert.ok(h.changes>=2);await pending;
   assert.match(h.nodes['account-status'].textContent,/Signed out/);
   assert.equal(h.nodes['sign-out'].hidden,true);
@@ -40,6 +43,8 @@ test('failed sign-out still clears private owner/view and offers explicit retry'
   await h.nodes['sign-out'].listeners.click();
   assert.equal(h.ui.isPrivate(),false);assert.match(h.nodes['account-status'].textContent,/could not be confirmed/);
   assert.equal(h.nodes['sign-out'].hidden,false);
+  assert.equal(h.nodes['sign-out'].textContent,'Retry sign out');
+  assert.equal(h.nodes['account-form'].hidden,true);
   h.auth({user:{id:'A'}});await tick();assert.equal(h.ui.isPrivate(),false);
 });
 test('auth change and session removal trigger clearing before private storage can be browsed',async()=>{

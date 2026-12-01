@@ -160,7 +160,7 @@ export function CountdownTimerCalc() {
         A simple MM:SS countdown. When it hits zero, a pulsing alarm sounds for 5 seconds.
       </p>
 
-      <div className="palm-display p-6 mb-4 text-center">
+      <div data-result-label="Time remaining" data-result-value={`${pad2(mm)}:${pad2(ss)}`} data-result-note={finished ? 'Finished' : running ? 'Running' : 'Paused'} className="palm-display p-6 mb-4 text-center">
         <div className="text-6xl font-semibold tabular-nums tracking-tight text-foreground">
           {pad2(mm)}:{pad2(ss)}
         </div>

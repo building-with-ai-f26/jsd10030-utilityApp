@@ -97,7 +97,7 @@ export function StopwatchCalc() {
         Precision stopwatch with lap timing. Uses performance.now() for sub-millisecond accuracy.
       </p>
 
-      <div className="palm-display p-6 mb-4 text-center">
+      <div data-result-label="Elapsed time" data-result-value={`${hr > 0 ? pad2(hr) + ':' : ''}${pad2(min)}:${pad2(sec)}.${pad2(cs)}`} data-result-note={`${laps.length} laps`} className="palm-display p-6 mb-4 text-center">
         <div className="text-6xl font-semibold tabular-nums tracking-tight text-foreground">
           {hr > 0 ? `${pad2(hr)}:` : ''}{pad2(min)}:{pad2(sec)}
           <span className="text-3xl text-muted-foreground">.{pad2(cs)}</span>

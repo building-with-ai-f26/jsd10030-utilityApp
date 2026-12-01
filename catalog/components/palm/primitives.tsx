@@ -168,6 +168,7 @@ export function ResultRow({ label, value, sub, highlight, copyable = true, onCop
 
   return (
     <div
+      data-result-label={label} data-result-value={value} data-result-note={sub}
       onClick={copyable && ready ? handleCopy : undefined}
       role={copyable && ready ? 'button' : undefined}
       tabIndex={copyable && ready ? 0 : undefined}
@@ -241,6 +242,7 @@ export function PalmDisplay({ label, value, sub, copyable = true }: DisplayProps
 
   return (
     <div
+      data-result-label={label} data-result-value={value} data-result-note={sub} data-result-primary=""
       onClick={copyable && ready ? handleCopy : undefined}
       role={copyable && ready ? 'button' : undefined}
       tabIndex={copyable && ready ? 0 : undefined}

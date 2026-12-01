@@ -1,13 +1,6 @@
-import { createClient } from '@supabase/supabase-js';
+import { createAccountClient } from './account-client.js';
+export { configuredSupabase } from './account-client.js';
 import { createCloudTripStore } from './cloud-trips.js';
-
-export function configuredSupabase(url, key) {
-  try {
-    const parsed = new URL(url);
-    return parsed.protocol === 'https:' && !parsed.username && !parsed.password && !parsed.search && !parsed.hash && parsed.pathname === '/' && !/your-project|replace|example/i.test(url) &&
-      typeof key === 'string' && /^sb_publishable_[A-Za-z0-9_-]+$/.test(key) && !/replace|placeholder/i.test(key);
-  } catch { return false; }
-}
 
 // This module never calls analytics or renders email/account IDs.
 export function mountAccountUI({ onChange, document: doc = document, client: suppliedClient, getSelectedBill = () => null } = {}) {
@@ -17,27 +10,30 @@ export function mountAccountUI({ onChange, document: doc = document, client: sup
   const logout = doc.querySelector('#sign-out');
   const form = doc.querySelector('#account-form');
   const url = import.meta.env?.VITE_SUPABASE_URL;
-  const key = import.meta.env?.VITE_SUPABASE_PUBLISHABLE_KEY;
   let client = suppliedClient;
-  if (!client && configuredSupabase(url, key)) {
-    try { client = createClient(url, key, { auth: { detectSessionInUrl: false, persistSession: true, autoRefreshToken: true } }); }
+  if (!client) {
+    try { client = createAccountClient(); }
     catch { /* Guest storage remains available if account setup fails. */ }
   }
   const cloud = client ? createCloudTripStore(client) : null;
   let owner = null;
   let signedOut = false;
+  let signingOut = false;
+  let retrySignOut = false;
   let authRevision = 0;
   let resetPrivacyCheck = () => {};
   selector.value = 'browser';
   function paint() {
     const option = doc.querySelector('#private-mode-option');
     option.disabled = !owner;
-    logout.hidden = !owner;
-    form.hidden = Boolean(owner);
+    logout.hidden = !owner && !signingOut && !retrySignOut;
+    logout.disabled = signingOut;
+    logout.textContent = signingOut ? 'Signing out…' : retrySignOut ? 'Retry sign out' : 'Sign out on this browser';
+    form.hidden = Boolean(owner) || signingOut || retrySignOut;
   }
   function applySession(session) {
     const next = session?.user?.id ?? null;
-    if (signedOut && next) return;
+    if (signingOut || retrySignOut || (signedOut && next)) return;
     const changed = next !== owner;
     owner = next;
     cloud?.setOwner(owner);
@@ -55,10 +51,11 @@ export function mountAccountUI({ onChange, document: doc = document, client: sup
   });
   form.addEventListener('submit', async event => {
     event.preventDefault();
-    if (!client) return;
+    if (!client || login.disabled || signingOut || retrySignOut) return;
     const run = ++authRevision;
     signedOut = false;
     login.disabled = true;
+    login.textContent = 'Signing in…';
     status.textContent = 'Signing in…';
     try {
       const { data, error } = await client.auth.signInWithPassword({
@@ -73,9 +70,12 @@ export function mountAccountUI({ onChange, document: doc = document, client: sup
     } finally {
       doc.querySelector('#account-password').value = '';
       login.disabled = !client;
+      login.textContent = 'Sign in';
     }
   });
   logout.addEventListener('click', async () => {
+    if (!client || signingOut || (!owner && !retrySignOut)) return;
+    signingOut = true;
     signedOut = true; authRevision++; resetPrivacyCheck();
     owner = null; cloud?.setOwner(null);
     selector.value = 'browser';
@@ -84,7 +84,7 @@ export function mountAccountUI({ onChange, document: doc = document, client: sup
     onChange(); // Remove all private DOM/state immediately, even if network sign-out fails.
     paint();
     status.textContent = 'Signing out…';
-    login.disabled = true; logout.disabled = true;
+    login.disabled = true;
     let failed = false;
     try {
       const { error } = await client.auth.signOut({ scope: 'local' });
@@ -92,12 +92,14 @@ export function mountAccountUI({ onChange, document: doc = document, client: sup
       status.textContent = error ? 'Private view cleared. Sign-out could not be confirmed; retry before leaving a shared device.' : 'Signed out on this browser. Private view cleared.';
     } catch { failed = true; status.textContent = 'Private view cleared. Sign-out could not be confirmed; retry before leaving a shared device.'; }
     // Retain a retry button on failure; never restore private results automatically here.
-    logout.hidden = !failed; logout.disabled = false; login.disabled = !client;
+    signingOut = false; retrySignOut = failed; login.disabled = !client;
+    paint();
   });
   if (client) {
     let sessionObserved = false;
-    client.auth.onAuthStateChange((_event, session) => {
+    client.auth.onAuthStateChange((event, session) => {
       sessionObserved = true;
+      if (event === 'SIGNED_IN' && !signingOut && !retrySignOut) signedOut = false;
       // Avoid calling other Supabase methods inside the auth callback/lock.
       queueMicrotask(() => applySession(session));
     });

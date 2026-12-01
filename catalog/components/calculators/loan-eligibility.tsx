@@ -1,11 +1,11 @@
 import * as React from 'react'
-import { formatCurrency, loanEligibility, n } from '@/lib/calc'
+import { formatCurrency, loanEligibility } from '@/lib/calc'
 import { currencySymbol, currencyFlag } from '@/lib/currencies'
 import { getPreferredCurrency } from '@/lib/preferred-currency'
 import { Field, PalmCard, PalmDisplay, ResultRow, SectionTitle } from '@/components/palm/primitives'
 import { CurrencySelect } from '@/components/palm/currency-select'
 import { ResetButton } from '@/components/palm/reset-button'
-import { BadgeCheck, Wallet } from 'lucide-react'
+import { BadgeCheck } from 'lucide-react'
 
 export function LoanEligibilityCalc() {
   const [income, setIncome] = React.useState('8000')
@@ -24,14 +24,15 @@ export function LoanEligibilityCalc() {
     setCurrency(getPreferredCurrency('USD'))
   }
 
-  const months = Math.max(1, Math.round(n(years) * 12))
-  const {
-    availableMonthly,
-    maxEmi,
-    maxPrincipal,
-    totalInterest,
-    totalPayment,
-  } = loanEligibility(n(income), n(obligations), n(rate), months, n(foir) / 100)
+  const months = Math.round(Number.parseFloat(years) * 12)
+  const monthlyObligations = Number.parseFloat(obligations)
+  const result = loanEligibility(
+    Number.parseFloat(income),
+    monthlyObligations,
+    Number.parseFloat(rate),
+    months,
+    Number.parseFloat(foir) / 100,
+  )
 
   return (
     <PalmCard className="palm-page-enter p-5">
@@ -43,33 +44,39 @@ export function LoanEligibilityCalc() {
         </span>
       </SectionTitle>
       <p className="text-xs text-muted-foreground -mt-2 mb-4">
-        Estimate the maximum loan you can borrow using the FOIR method — assumes a safe EMI-to-income ratio.
+        Choose how much of your net monthly income can go toward fixed payments. Existing obligations use part of that cap. The rest is available for a new loan payment.
       </p>
 
       <div className="space-y-3">
-        <Field label="Monthly Income" prefix={currencySymbol(currency)} flag={currencyFlag(currency)} value={income} onChange={setIncome} />
-        <Field label="Monthly Obligations" prefix={currencySymbol(currency)} flag={currencyFlag(currency)} value={obligations} onChange={setObligations} hint="Other EMIs / rent" />
+        <Field label="Monthly Net Income" prefix={currencySymbol(currency)} flag={currencyFlag(currency)} value={income} onChange={setIncome} />
+        <Field label="Monthly Obligations" prefix={currencySymbol(currency)} flag={currencyFlag(currency)} value={obligations} onChange={setObligations} hint="Existing fixed payments" />
         <Field label="Interest Rate" suffix="% p.a." value={rate} onChange={setRate} />
         <Field label="Tenure" suffix="years" value={years} onChange={setYears} />
-        <Field label="FOIR Cap" suffix="%" value={foir} onChange={setFoir} hint="Max EMI / net income" />
+        <Field label="Payment Cap (FOIR)" suffix="%" value={foir} onChange={setFoir} hint="Share of net income" />
 
         <CurrencySelect value={currency} onChange={setCurrency} />
       </div>
 
-      <div className="mt-5">
-        <PalmDisplay
-          label="Maximum Loan Eligible"
-          value={formatCurrency(maxPrincipal, currency)}
-          sub={`At ${rate}% for ${years} years · FOIR ${foir}%`}
-        />
-        <div className="px-1">
-          <ResultRow label="Net Monthly Income" value={formatCurrency(n(income), currency)} />
-          <ResultRow label="Available for EMI" value={formatCurrency(availableMonthly, currency)} />
-          <ResultRow label="Max EMI Affordable" value={formatCurrency(maxEmi, currency)} highlight />
-          <ResultRow label="Total Payment" value={formatCurrency(totalPayment, currency)} />
-          <ResultRow label="Total Interest" value={formatCurrency(totalInterest, currency)} />
+      {result ? (
+        <div className="mt-5">
+          <PalmDisplay
+            label="Estimated Maximum Loan"
+            value={formatCurrency(result.maxPrincipal, currency)}
+            sub={`At ${rate}% for ${months} ${months === 1 ? 'month' : 'months'}`}
+          />
+          <div className="px-1">
+            <ResultRow label="Total Monthly Payment Cap" value={formatCurrency(result.paymentCap, currency)} />
+            <ResultRow label="Existing Monthly Obligations" value={formatCurrency(monthlyObligations, currency)} />
+            <ResultRow label="Max New Monthly Payment" value={formatCurrency(result.maxEmi, currency)} highlight />
+            <ResultRow label="Total Repaid on New Loan" value={formatCurrency(result.totalPayment, currency)} />
+            <ResultRow label="Total Interest" value={formatCurrency(result.totalInterest, currency)} />
+          </div>
         </div>
-      </div>
+      ) : (
+        <p role="status" className="mt-5 text-sm">
+          Enter nonnegative amounts and interest, a positive loan term, and a payment cap from 0% to 100%.
+        </p>
+      )}
     </PalmCard>
   )
 }

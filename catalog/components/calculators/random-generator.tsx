@@ -141,7 +141,7 @@ export function RandomGeneratorCalc() {
             </div>
           </label>
 
-          <div className="palm-display p-4 text-center">
+          <div data-result-label="Dice" data-result-value={diceRolls.join(', ')} data-result-note={`Total ${diceTotal}`} className="palm-display p-4 text-center">
             <div className="text-5xl tracking-wide">
               {diceRolls.map((r, i) => (
                 <span key={i} className="inline-block mx-0.5">
@@ -165,7 +165,7 @@ export function RandomGeneratorCalc() {
 
       {tab === 'coin' && (
         <div className="space-y-3">
-          <div className="palm-display p-6 text-center">
+          <div data-result-label="Coin toss" data-result-value={coinResult ?? undefined} className="palm-display p-6 text-center">
             <div className="text-5xl font-semibold tracking-tight">
               {coinResult ?? '—'}
             </div>
@@ -234,7 +234,7 @@ export function RandomGeneratorCalc() {
           </button>
 
           {pickResult.length > 0 && (
-            <div className="palm-display p-4 text-center">
+            <div data-result-label="Random selection" data-result-value={pickResult.join(', ')} className="palm-display p-4 text-center">
               <div className="text-xl font-semibold">
                 {pickResult.map((r, i) => (
                   <span key={i} className="inline-block mx-1">

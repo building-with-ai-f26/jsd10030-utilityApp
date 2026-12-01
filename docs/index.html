@@ -58,10 +58,10 @@
       <p class="eyebrow">NYU Stern · Building with AI · Fall 2026</p>
       <h1>Utility Suite</h1>
       <p class="lede">Everyday tools, together in one ad-free app.  Starting with restaurant tipping and bill splitting for travelers.</p>
-      <p class="meta">Product Page · PRD v4 · Updated November 29, 2026</p>
-      <a class="open-app" href="app/" data-analytics-action="open_calculator">Open calculator</a>
-      <a class="catalog-link" href="app/catalog/">All utilities</a>
-      <p class="meta">Trips stay in your browser, with no cloud backup or sync.  Existing localhost trips do not transfer to the public app.</p>
+      <p class="meta">Product Page · PRD v4 · Updated November 30, 2026</p>
+      <a class="open-app" href="app/catalog/">Open Utility Suite</a>
+      <a class="catalog-link" href="app/" data-analytics-action="open_calculator">Open Travel Tipping</a>
+      <p class="meta">Explore 55 utilities as a guest. Guest saves stay in this browser. Sign in through Profile to save results to your account and reopen them across browsers in My results.</p>
       <nav aria-label="Page sections">
         <a href="#prd-v4">PRD v4</a><a href="#build-4">Build 4 testing</a>
         <a href="#prd" data-analytics-action="read_prd">PRD v2</a><a href="#prd-v3">PRD v3</a><a href="#status" data-analytics-action="view_status">Current status</a><a href="#prototype" data-analytics-action="view_evidence">Prototype evidence</a><a href="#build-log" data-analytics-action="view_log">Build log</a><a href="#roadmap" data-analytics-action="view_roadmap">Roadmap</a>
@@ -258,6 +258,12 @@
             <dt>What broke</dt><dd>The phone preview could split the HKD bill, but its euro conversion request was rejected because the rate service allowed only the class site’s address. The local fix allowed the preview address and returned EUR 14.89 for HKD 128. The hosted phone retest is pending.</dd>
             <dt>Time and spend</dt><dd>On Saturday, November 28, I spent 1 hour and $2.  On Sunday, November 29, I spent 3 hours and $5.  Build 4 totals are 4 hours and $7, counting Saturday once.  Cumulative recorded project totals are 14 hours 20 minutes and $64.  The Build 4 spending category is unspecified; this is not a measured runtime API cost.</dd>
           </dl>
+        </div>
+        <div class="entry" id="class-testing-release">
+          <h3>November 30 · Saved results and Profile</h3>
+          <p>I saved a Work Hours result to Account A and reopened it in a second browser. When I switched to Account B, its history was empty. These were my own account checks.</p>
+          <p>I found sign-out hard to find. The catalog now has a Profile link in its main navigation. Profile shows the signed-in email and a sign-out button. My results opens saved calculations.</p>
+          <p>All 229 automated tests and both builds passed before publication. In a preview of the Pages build, the product links opened the catalog and Travel Tipping, a saved eight-hour shift reopened after refresh, and a $128 bill split into two $64 shares. Render returned a dated USD/EUR rate and allowed the GitHub Pages origin. The direct preview browser request timed out. The same build displayed the live rate when the test forwarded its request through the workspace connection. A conversion from the published release still needs a browser check.</p>
         </div>
         <h3>Before Monday's noon submission</h3>
         <ul><li>Recheck the implemented core workflow and disclose remaining limits.</li><li>Keep the prototype evidence and learning current; add actual feedback from Simran when available and keep spending records current.</li><li>Recheck builder details and attribution.</li><li>Push meaningful commits on at least two separate days outside class; recheck the published Product Page after updates.</li><li>Submit the Product Page and repository URLs in Icerynk; prepare the November 10 two-minute demo.</li></ul>

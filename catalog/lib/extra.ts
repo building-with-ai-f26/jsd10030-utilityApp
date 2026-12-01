@@ -18,13 +18,7 @@
 
 export type ActivityLevel = 'sedentary' | 'light' | 'moderate' | 'active' | 'veryActive'
 
-export const ACTIVITY_MULTIPLIERS: Record<ActivityLevel, number> = {
-  sedentary: 1.2,
-  light: 1.375,
-  moderate: 1.55,
-  active: 1.725,
-  veryActive: 1.9,
-}
+export { ACTIVITY_MULTIPLIERS } from './macros.js'
 
 /* ============================================================================
  * 3. Tax slabs
@@ -319,54 +313,19 @@ export function bmi(weight: number, height: number, isMetric: boolean) {
  * 16. BMR (Mifflin-St Jeor) + TDEE
  * ======================================================================== */
 
-export function bmrTdee(
-  age: number,
-  sex: 'male' | 'female',
-  weightKg: number,
-  heightCm: number,
-  activity: ActivityLevel,
-) {
-  const bmr =
-    sex === 'male'
-      ? 10 * weightKg + 6.25 * heightCm - 5 * age + 5
-      : 10 * weightKg + 6.25 * heightCm - 5 * age - 161
-  const tdee = bmr * ACTIVITY_MULTIPLIERS[activity]
-  return { bmr, tdee }
-}
+export { bmrTdee } from './macros.js'
 
 /* ============================================================================
  * 17. Exact age (years / months / days)
  * ======================================================================== */
 
-export function ageCalc(birth: Date, now: Date) {
-  let years = now.getFullYear() - birth.getFullYear()
-  let months = now.getMonth() - birth.getMonth()
-  let days = now.getDate() - birth.getDate()
-  if (days < 0) {
-    months--
-    const prevMonth = new Date(now.getFullYear(), now.getMonth(), 0)
-    days += prevMonth.getDate()
-  }
-  if (months < 0) {
-    years--
-    months += 12
-  }
-  const totalDays = Math.floor((now.getTime() - birth.getTime()) / 86_400_000)
-  return { years, months, days, totalDays }
-}
+export { ageCalc } from './age.js'
 
 /* ============================================================================
  * 18. Date difference
  * ======================================================================== */
 
-export function dateDiff(d1: Date, d2: Date) {
-  const ms = Math.abs(d2.getTime() - d1.getTime())
-  const days = Math.floor(ms / 86_400_000)
-  const weeks = Math.floor(days / 7)
-  const months = Math.floor(days / 30.4375)
-  const years = Math.floor(days / 365.25)
-  return { days, weeks, months, years, milliseconds: ms }
-}
+export { dateDiff } from './date-difference.js'
 
 /* ============================================================================
  * 19–21. Fuel cost (3 modes — liters-per-100km, mpg, km-per-liter)
@@ -500,19 +459,11 @@ export function paycheck(input: PaycheckInput): PaycheckResult {
 export function workHours(clockIn: string, clockOut: string, breakMinutes = 0) {
   function parse(t: string): number {
     const s = t.trim().toUpperCase()
-    let ampm = 0
-    let body = s
-    if (s.endsWith('AM')) {
-      ampm = 0
-      body = s.slice(0, -2).trim()
-    } else if (s.endsWith('PM')) {
-      ampm = 12
-      body = s.slice(0, -2).trim()
-    }
+    const period = s.match(/(AM|PM)$/)?.[1]
+    const body = period ? s.slice(0, -2).trim() : s
     const [h, m] = body.split(':').map((x) => parseInt(x, 10))
-    let hour = (h || 0) + ampm
-    if (ampm === 12 && hour === 24) hour = 12 // 12 PM = 12
-    if (ampm === 0 && hour === 12) hour = 0 // 12 AM = 0
+    let hour = h || 0
+    if (period) hour = (hour % 12) + (period === 'PM' ? 12 : 0)
     return hour * 60 + (m || 0)
   }
   const start = parse(clockIn)
@@ -560,19 +511,7 @@ export function profitMargin(revenue: number, cost: number) {
  * 29. Break-even (units)
  * ======================================================================== */
 
-export function breakEven(
-  fixedCost: number,
-  pricePerUnit: number,
-  variableCostPerUnit: number,
-) {
-  const contribution = pricePerUnit - variableCostPerUnit
-  const units = contribution > 0 ? fixedCost / contribution : Infinity
-  return {
-    units: Math.ceil(units),
-    contribution,
-    revenueAtBreakEven: units * pricePerUnit,
-  }
-}
+export { breakEven } from './break-even.js'
 
 /* ============================================================================
  * 30. Net profit (full P&L: gross → operating → net)
@@ -1558,65 +1497,7 @@ export function homeAffordability(
  * 46. Property ROI — cap rate + cash-on-cash + total ROI over holding period
  * ======================================================================== */
 
-export function propertyRoi(
-  homePrice: number,
-  downPaymentPct: number,
-  rate: number,
-  monthlyRent: number,
-  annualExpenses: number,
-  appreciationRate: number,
-  holdingYears: number,
-) {
-  const downPayment = (homePrice * downPaymentPct) / 100
-  const loan = homePrice - downPayment
-  const r = rate / 12 / 100
-  const n = holdingYears * 12
-  const monthlyMortgage =
-    r === 0
-      ? loan / n
-      : (loan * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1)
-  const annualDebtService = monthlyMortgage * 12
-  const noi = monthlyRent * 12 - annualExpenses
-  const capRate = homePrice > 0 ? (noi / homePrice) * 100 : 0
-  const annualCashFlow = noi - annualDebtService
-  const cashOnCash = downPayment > 0 ? (annualCashFlow / downPayment) * 100 : 0
-  // Track remaining loan balance after holdingYears.
-  const totalMonths = holdingYears * 12
-  let balance = loan
-  const monthlyR = r
-  for (let m = 0; m < totalMonths; m++) {
-    const interest = balance * monthlyR
-    const principal = monthlyMortgage - interest
-    balance -= principal
-  }
-  balance = Math.max(0, balance)
-  const homeValueAtSale = homePrice * Math.pow(1 + appreciationRate / 100, holdingYears)
-  const netProceeds = homeValueAtSale - balance
-  const totalCashFlow = annualCashFlow * holdingYears
-  const totalReturn = totalCashFlow + netProceeds - downPayment
-  const totalRoi = downPayment > 0 ? (totalReturn / downPayment) * 100 : 0
-  const annualizedRoi =
-    holdingYears > 0 && downPayment > 0
-      ? (Math.pow(1 + totalRoi / 100, 1 / holdingYears) - 1) * 100
-      : 0
-  return {
-    downPayment,
-    loan,
-    monthlyMortgage,
-    annualDebtService,
-    noi,
-    capRate,
-    annualCashFlow,
-    cashOnCash,
-    homeValueAtSale,
-    remainingBalance: balance,
-    netProceeds,
-    totalCashFlow,
-    totalReturn,
-    totalRoi,
-    annualizedRoi,
-  }
-}
+export { propertyRoi } from './property-roi.js'
 
 /* ============================================================================
  * 47. Credit card payoff (avalanche vs snowball)
@@ -1788,60 +1669,10 @@ export function idealWeight(heightCm: number, sex: 'male' | 'female') {
 }
 
 /* ============================================================================
- * 52. Macros — scientific BMR + TDEE + weekly rate (clamped 0.1–1.5%)
- *     + safety calorie floor + macro split per chosen diet.
+ * 52. Macros — goal-based estimates and diet splits.
  * ======================================================================== */
 
-export function macros(
-  weightKg: number,
-  heightCm: number,
-  age: number,
-  sex: 'male' | 'female',
-  activityLevel: ActivityLevel,
-  goal: 'lose' | 'maintain' | 'gain',
-  diet: 'balanced' | 'lowCarb' | 'highProtein' | 'lowFat' | 'keto',
-  weeklyRatePct = 0.5,
-) {
-  const { bmr, tdee } = bmrTdee(age, sex, weightKg, heightCm, activityLevel)
-  // Clamp the weekly rate to a safe range (0.1 % – 1.5 %).
-  const clampedRate = Math.min(1.5, Math.max(0.1, weeklyRatePct))
-  // Body-fat energy density ≈ 7700 kcal per kg.
-  const weeklyWeightChangeKg = (weightKg * clampedRate) / 100
-  const weeklyCalorieChange = weeklyWeightChangeKg * 7700
-  const dailyCalorieChange = weeklyCalorieChange / 7
-  let targetCalories = tdee
-  if (goal === 'lose') targetCalories -= dailyCalorieChange
-  else if (goal === 'gain') targetCalories += dailyCalorieChange
-  // Safety floor — never drop below the male/female minimum.
-  const floor = sex === 'female' ? 1200 : 1500
-  targetCalories = Math.max(targetCalories, floor)
-  targetCalories = Math.max(targetCalories, bmr * 0.9)
-  // Macro splits (% of calories from protein / carbs / fat).
-  const splits: Record<typeof diet, { protein: number; carbs: number; fat: number }> = {
-    balanced: { protein: 30, carbs: 40, fat: 30 },
-    lowCarb: { protein: 40, carbs: 20, fat: 40 },
-    highProtein: { protein: 40, carbs: 40, fat: 20 },
-    lowFat: { protein: 30, carbs: 50, fat: 20 },
-    keto: { protein: 25, carbs: 5, fat: 70 },
-  }
-  const split = splits[diet]
-  const proteinGrams = (targetCalories * split.protein) / 100 / 4
-  const carbGrams = (targetCalories * split.carbs) / 100 / 4
-  const fatGrams = (targetCalories * split.fat) / 100 / 9
-  return {
-    bmr,
-    tdee,
-    weeklyRatePct: clampedRate,
-    weeklyWeightChangeKg,
-    dailyCalorieChange,
-    targetCalories,
-    protein: proteinGrams,
-    carbs: carbGrams,
-    fat: fatGrams,
-    split,
-    floorApplied: targetCalories === Math.max(tdee + (goal === 'lose' ? -dailyCalorieChange : goal === 'gain' ? dailyCalorieChange : 0), floor),
-  }
-}
+export { macros } from './macros.js'
 
 /* ============================================================================
  * 53. Jet lag — timezone difference + estimated recovery days

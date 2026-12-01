@@ -5,8 +5,7 @@ import { Field, PalmCard, PalmDisplay, ResultRow, SectionTitle } from '@/compone
 import { ResetButton } from '@/components/palm/reset-button'
 import { CalendarDays } from 'lucide-react'
 
-function todayStr() {
-  const d = new Date()
+function dateStr(d: Date) {
   const m = String(d.getMonth() + 1).padStart(2, '0')
   const day = String(d.getDate()).padStart(2, '0')
   return `${d.getFullYear()}-${m}-${day}`
@@ -14,18 +13,22 @@ function todayStr() {
 
 function plusYearsStr(years: number) {
   const d = new Date()
+  const month = d.getMonth()
   d.setFullYear(d.getFullYear() + years)
-  const m = String(d.getMonth() + 1).padStart(2, '0')
-  const day = String(d.getDate()).padStart(2, '0')
-  return `${d.getFullYear()}-${m}-${day}`
+  if (d.getMonth() !== month) d.setDate(0)
+  return dateStr(d)
+}
+
+function countUnit(count: number, unit: string) {
+  return `${count} ${unit}${count === 1 ? '' : 's'}`
 }
 
 export function DateDiffCalc() {
-  const [start, setStart] = React.useState(todayStr())
+  const [start, setStart] = React.useState(() => dateStr(new Date()))
   const [end, setEnd] = React.useState(plusYearsStr(1))
 
   const reset = () => {
-    setStart(todayStr())
+    setStart(dateStr(new Date()))
     setEnd(plusYearsStr(1))
   }
 
@@ -47,7 +50,7 @@ export function DateDiffCalc() {
         </span>
       </SectionTitle>
       <p className="text-xs text-muted-foreground -mt-2 mb-4">
-        Count days, weeks, months and years between any two calendar dates.
+        Months and years count full calendar periods. If the starting day is missing from the ending month, its last day counts.
       </p>
 
       <div className="space-y-3">
@@ -67,7 +70,7 @@ export function DateDiffCalc() {
           value={result ? formatNumber(result.days, 0) : '—'}
           sub={
             result
-              ? `${result.weeks} weeks · ${result.months} months · ${result.years} years`
+              ? [countUnit(result.weeks, 'week'), countUnit(result.months, 'month'), countUnit(result.years, 'year')].join(' · ')
               : 'Invalid input'
           }
         />

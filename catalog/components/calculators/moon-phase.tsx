@@ -243,7 +243,7 @@ export function MoonPhaseCalc() {
         </div>
         <div className="flex-1 min-w-0">
           <div className="palm-kicker text-[10px] font-semibold mb-1">CURRENT PHASE</div>
-          <div className="text-2xl font-semibold leading-tight">{phase.phaseName}</div>
+          <div data-result-label="Moon phase" data-result-value={phase.phaseName} className="text-2xl font-semibold leading-tight">{phase.phaseName}</div>
           <div className="text-sm text-muted-foreground mt-1">
             {illuminationPct}% illuminated · age {phase.age.toFixed(1)} days
           </div>

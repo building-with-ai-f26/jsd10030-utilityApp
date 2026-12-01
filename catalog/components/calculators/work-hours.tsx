@@ -5,10 +5,6 @@ import { Field, PalmCard, PalmDisplay, ResultRow, SectionTitle } from '@/compone
 import { ResetButton } from '@/components/palm/reset-button'
 import { Clock } from 'lucide-react'
 
-function pad2(x: number) {
-  return String(x).padStart(2, '0')
-}
-
 export function WorkHoursCalc() {
   const [clockIn, setClockIn] = React.useState('09:00')
   const [clockOut, setClockOut] = React.useState('17:30')
@@ -22,10 +18,9 @@ export function WorkHoursCalc() {
 
   const result = workHours(clockIn, clockOut, n(breakMin))
 
-  // MM:SS format (treating minutesWorked as minutes → convert to MM:SS by *60).
-  const totalSec = Math.max(0, Math.round(result.minutes * 60))
-  const mm = Math.floor(totalSec / 60)
-  const ss = totalSec % 60
+  const totalMinutes = Math.round(result.minutes)
+  const hours = Math.floor(totalMinutes / 60)
+  const minutes = String(totalMinutes % 60).padStart(2, '0')
 
   return (
     <PalmCard className="palm-page-enter p-5">
@@ -51,7 +46,7 @@ export function WorkHoursCalc() {
       <div className="mt-5">
         <PalmDisplay
           label="Hours Worked"
-          value={`${pad2(mm)}:${pad2(ss)}`}
+          value={`${hours}:${minutes}`}
           sub={result.formatted}
         />
         <div className="px-1">

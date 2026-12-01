@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { breakEven } from '@/lib/extra'
-import { formatCurrency, formatNumber, n } from '@/lib/calc'
+import { formatCurrency, formatNumber } from '@/lib/calc'
 import { currencySymbol, currencyFlag } from '@/lib/currencies'
 import { getPreferredCurrency } from '@/lib/preferred-currency'
 import { Field, PalmCard, PalmDisplay, ResultRow, SectionTitle } from '@/components/palm/primitives'
@@ -21,8 +21,7 @@ export function BreakEvenCalc() {
     setCurrency(getPreferredCurrency('USD'))
   }
 
-  const r = breakEven(n(fixedCost), n(pricePerUnit), n(variableCostPerUnit))
-  const viable = isFinite(r.units) && r.contribution > 0
+  const r = breakEven(fixedCost, pricePerUnit, variableCostPerUnit)
 
   return (
     <PalmCard className="palm-page-enter p-5">
@@ -34,7 +33,7 @@ export function BreakEvenCalc() {
         </span>
       </SectionTitle>
       <p className="text-xs text-muted-foreground -mt-2 mb-4">
-        Find the unit sales needed to cover fixed costs. Break-even = Fixed Cost ÷ (Price − Variable Cost).
+        Find the first whole number of units whose sales cover your fixed and variable costs.
       </p>
 
       <div className="space-y-3">
@@ -60,30 +59,35 @@ export function BreakEvenCalc() {
         <CurrencySelect value={currency} onChange={setCurrency} />
       </div>
 
-      <div className="mt-5">
-        <PalmDisplay
-          label="Break-even Units"
-          value={viable ? formatNumber(r.units, 0) : '—'}
-          sub={
-            viable
-              ? `Revenue at break-even ${formatCurrency(r.revenueAtBreakEven, currency)}`
-              : 'Price must exceed variable cost'
-          }
-        />
-        <div className="px-1">
-          <ResultRow label="Fixed Costs" value={formatCurrency(n(fixedCost), currency)} />
-          <ResultRow label="Price per Unit" value={formatCurrency(n(pricePerUnit), currency)} />
-          <ResultRow label="Variable Cost / Unit" value={formatCurrency(n(variableCostPerUnit), currency)} />
-          <ResultRow
-            label="Contribution / Unit"
-            value={formatCurrency(r.contribution, currency)}
-            sub="Price − variable cost"
-            highlight
+      {r ? (
+        <div className="mt-5">
+          <PalmDisplay
+            label="Break-even Units"
+            value={r.units === null ? '—' : formatNumber(r.units, 0)}
+            sub={r.revenueAtBreakEven === null
+              ? 'Sales cannot cover fixed costs at this price.'
+              : `Revenue at this volume ${formatCurrency(r.revenueAtBreakEven, currency)}`}
           />
-          <ResultRow label="Break-even Units" value={viable ? formatNumber(r.units, 0) : '—'} highlight />
-          <ResultRow label="Revenue at Break-even" value={formatCurrency(r.revenueAtBreakEven, currency)} />
+          <div className="px-1">
+            <ResultRow label="Fixed Costs" value={formatCurrency(Number(fixedCost), currency)} />
+            <ResultRow label="Price per Unit" value={formatCurrency(Number(pricePerUnit), currency)} />
+            <ResultRow label="Variable Cost / Unit" value={formatCurrency(Number(variableCostPerUnit), currency)} />
+            <ResultRow
+              label="Contribution / Unit"
+              value={formatCurrency(r.contribution, currency)}
+              sub="Price − variable cost"
+              highlight
+            />
+            {r.revenueAtBreakEven !== null && (
+              <ResultRow label="Revenue at Break-even" value={formatCurrency(r.revenueAtBreakEven, currency)} />
+            )}
+          </div>
         </div>
-      </div>
+      ) : (
+        <p role="status" className="mt-5 text-sm">
+          Enter a nonnegative amount in each field. Very large amounts or unit counts may exceed the calculator’s range.
+        </p>
+      )}
     </PalmCard>
   )
 }

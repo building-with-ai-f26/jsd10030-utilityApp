@@ -29,10 +29,22 @@ export function convertCents(totalCents, rate, { inverse = false } = {}) {
   return Number(converted);
 }
 
-export async function fetchConversion(request, {
-  fetchImpl = globalThis.fetch, signal, timeoutMs = 10000, now = () => new Date(),
-} = {}) {
+class TemporaryRateError extends Error {}
+
+export async function fetchConversion(request, options = {}) {
   validateRequest(request);
+  try {
+    return await fetchQuote(request, options);
+  } catch (error) {
+    if (!(error instanceof TemporaryRateError) || options.signal?.aborted) throw error;
+    options.onRetry?.();
+    return fetchQuote(request, options);
+  }
+}
+
+async function fetchQuote(request, {
+  fetchImpl = globalThis.fetch, signal, timeoutMs = 15000, now = () => new Date(),
+} = {}) {
   // The deployed backend quotes HKD as a target. Divide by that published
   // rate for HKD bills, retaining the exact decimal ratio until rounding.
   const inverse = request.base === 'HKD';
@@ -45,7 +57,7 @@ export async function fetchConversion(request, {
   let rejectAbort;
   const interrupted = new Promise((_, reject) => { rejectAbort = reject; });
   controller.signal.addEventListener('abort', () => rejectAbort(controller.signal.reason), { once: true });
-  const timer = setTimeout(() => controller.abort(new Error('Rate request timed out. Try again.')), timeoutMs);
+  const timer = setTimeout(() => controller.abort(new TemporaryRateError('Rate request timed out. Try again.')), timeoutMs);
   try {
     const task = (async () => {
       let response;
@@ -55,12 +67,13 @@ export async function fetchConversion(request, {
         });
       } catch (error) {
         if (controller.signal.aborted) throw controller.signal.reason;
-        throw new Error('Could not reach the exchange-rate service. Check your connection and try again.');
+        throw new TemporaryRateError('Could not reach the exchange-rate service. Check your connection and try again.');
       }
       if (!response.ok) {
         if ([404, 422].includes(response.status)) throw new Error('A reference rate is unavailable for this currency pair.');
         if (response.status === 429) throw new Error('The exchange-rate service is busy. Please try again later.');
-        throw new Error('The exchange-rate service could not complete the request. Try again later.');
+        const ErrorType = [502, 503, 504].includes(response.status) ? TemporaryRateError : Error;
+        throw new ErrorType('The exchange-rate service could not complete the request. Try again later.');
       }
       let data;
       try { data = await response.json(); }
@@ -92,12 +105,12 @@ export function createConversionLoader(convert = fetchConversion) {
   function reset() { revision += 1; controller?.abort(); }
   return {
     reset,
-    async load(request) {
+    async load(request, onRetry) {
       reset();
       const current = revision;
       controller = new AbortController();
       try {
-        const result = await convert(request, { signal: controller.signal });
+        const result = await convert(request, { signal: controller.signal, onRetry });
         return current === revision ? result : null;
       } catch (error) {
         if (current !== revision) return null;

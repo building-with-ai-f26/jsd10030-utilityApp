@@ -2,7 +2,7 @@ import { catalogSession } from '@/lib/catalog-session'
 
 import * as React from 'react'
 import { fuelCost, type FuelMode } from '@/lib/extra'
-import { formatCurrency, formatNumber, n } from '@/lib/calc'
+import { formatCurrency, formatNumber } from '@/lib/calc'
 import { currencySymbol, currencyFlag } from '@/lib/currencies'
 import { getPreferredCurrency } from '@/lib/preferred-currency'
 import { Field, PalmCard, PalmDisplay, ResultRow, SectionTitle } from '@/components/palm/primitives'
@@ -13,7 +13,7 @@ import { Fuel } from 'lucide-react'
 const MODES: { id: FuelMode; label: string; distanceSuffix: string; efficiencySuffix: string; priceSuffix: string }[] = [
   { id: 'lp100km', label: 'L / 100km', distanceSuffix: 'km', efficiencySuffix: 'L/100km', priceSuffix: '/L' },
   { id: 'kmpl', label: 'km / L', distanceSuffix: 'km', efficiencySuffix: 'km/L', priceSuffix: '/L' },
-  { id: 'mpg', label: 'MPG', distanceSuffix: 'mi', efficiencySuffix: 'mpg', priceSuffix: '/gal' },
+  { id: 'mpg', label: 'MPG (US)', distanceSuffix: 'mi', efficiencySuffix: 'mpg (US)', priceSuffix: '/US gal' },
 ]
 
 const DEFAULTS: Record<FuelMode, { distance: string; efficiency: string; price: string }> = {
@@ -34,9 +34,9 @@ export function FuelCalc() {
     } catch { return 'lp100km' }
   })
   React.useEffect(() => { try { catalogSession.setItem(FUEL_MODE_KEY, mode) } catch {} }, [mode])
-  const [distance, setDistance] = React.useState(DEFAULTS.lp100km.distance)
-  const [efficiency, setEfficiency] = React.useState(DEFAULTS.lp100km.efficiency)
-  const [price, setPrice] = React.useState(DEFAULTS.lp100km.price)
+  const [distance, setDistance] = React.useState(DEFAULTS[mode].distance)
+  const [efficiency, setEfficiency] = React.useState(DEFAULTS[mode].efficiency)
+  const [price, setPrice] = React.useState(DEFAULTS[mode].price)
   const [currency, setCurrency] = React.useState(() => getPreferredCurrency('USD'))
 
   const reset = () => {
@@ -55,7 +55,12 @@ export function FuelCalc() {
   }
 
   const active = MODES.find((m) => m.id === mode)!
-  const { fuelUsed, cost } = fuelCost(n(distance), n(efficiency), n(price), mode)
+  const result = fuelCost(Number(distance.trim() || NaN), Number(efficiency.trim() || NaN), Number(price.trim() || NaN), mode)
+  const fuelUnit = mode === 'mpg' ? 'US gallons' : 'litres'
+  const money = (amount: number) => {
+    try { return new Intl.NumberFormat(undefined, { style: 'currency', currency, minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(amount) }
+    catch { return formatCurrency(amount, currency) }
+  }
 
   return (
     <PalmCard className="palm-page-enter p-5">
@@ -70,12 +75,13 @@ export function FuelCalc() {
         Estimate the cost of a road trip from distance, fuel efficiency and pump price — three modes supported.
       </p>
 
-      <label className="block mb-3">
+      <div role="group" aria-label="Efficiency Mode" className="block mb-3">
         <div className="text-sm font-medium mb-1.5">Efficiency Mode</div>
         <div className="grid grid-cols-3 gap-1">
           {MODES.map((m) => (
             <button
               key={m.id}
+              aria-pressed={mode === m.id}
               onClick={() => switchMode(m.id)}
               className={
                 'palm-btn-ghost palm-pressable text-[11px] py-1.5 ' +
@@ -86,7 +92,7 @@ export function FuelCalc() {
             </button>
           ))}
         </div>
-      </label>
+      </div>
 
       <div className="space-y-3">
         <Field label="Distance" suffix={active.distanceSuffix} value={distance} onChange={setDistance} />
@@ -101,19 +107,16 @@ export function FuelCalc() {
         <CurrencySelect value={currency} onChange={setCurrency} />
       </div>
 
-      <div className="mt-5">
-        <PalmDisplay
-          label="Trip Fuel Cost"
-          value={formatCurrency(cost, currency)}
-          sub={`${formatNumber(fuelUsed, 2)} units of fuel × ${formatCurrency(n(price), currency)}`}
-        />
+      {result ? <div className="mt-5">
+        <PalmDisplay label="Trip Fuel Cost" value={money(result.cost)}
+          sub={`${formatNumber(result.fuelUsed, 2)} ${fuelUnit} × ${money(Number(price))} per ${mode === 'mpg' ? 'US gallon' : 'litre'}`} />
         <div className="px-1">
-          <ResultRow label="Distance" value={`${formatNumber(n(distance), 0)} ${active.distanceSuffix}`} />
-          <ResultRow label="Efficiency" value={`${formatNumber(n(efficiency), 2)} ${active.efficiencySuffix}`} />
-          <ResultRow label="Fuel Used" value={`${formatNumber(fuelUsed, 2)}`} />
-          <ResultRow label="Total Cost" value={formatCurrency(cost, currency)} highlight />
+          <ResultRow label="Distance" value={`${formatNumber(Number(distance), 2)} ${active.distanceSuffix}`} />
+          <ResultRow label="Efficiency" value={`${formatNumber(Number(efficiency), 2)} ${active.efficiencySuffix}`} />
+          <ResultRow label="Fuel Used" value={`${formatNumber(result.fuelUsed, 2)} ${fuelUnit}`} />
+          <ResultRow label="Total Cost" value={money(result.cost)} highlight />
         </div>
-      </div>
+      </div> : <p role="status" className="mt-5">Enter a positive fuel efficiency and nonnegative distance and fuel price.</p>}
     </PalmCard>
   )
 }

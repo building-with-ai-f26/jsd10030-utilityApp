@@ -73,7 +73,9 @@ convertButton.addEventListener('click', async () => {
   conversionStatus.setAttribute('aria-busy', 'true');
   updateConversionButton();
   try {
-    const converted = await conversionLoader.load({ totalCents: snapshot.result.totalCents, base: snapshot.inputs.currency, target });
+    const converted = await conversionLoader.load({ totalCents: snapshot.result.totalCents, base: snapshot.inputs.currency, target }, () => {
+      conversionStatus.textContent = 'The rate service is taking longer than usual. Retrying…';
+    });
     if (run !== conversionRevision || !converted || snapshot !== currentCalculation || !isCurrent(snapshot, inputs()) || target !== targetCurrency.value) return;
     const money = (cents, code) => new Intl.NumberFormat('en-US', { style: 'currency', currency: code, currencyDisplay: 'code' }).format(cents / 100);
     const summary = document.createElement('p');

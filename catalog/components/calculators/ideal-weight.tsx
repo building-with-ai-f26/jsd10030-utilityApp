@@ -1,3 +1,4 @@
+import { validHeight } from '@/lib/accuracy.js'
 import * as React from 'react'
 import { idealWeight } from '@/lib/extra'
 import { formatNumber, n } from '@/lib/calc'
@@ -11,12 +12,15 @@ export function IdealWeightCalc() {
   const [height, setHeight] = React.useState('175')
   const [sex, setSex] = React.useState<Sex>('male')
 
+  const heightValid = validHeight(height)
+  const heightError = heightValid ? undefined : 'Enter a height greater than zero.'
+
   const reset = () => {
     setHeight('175')
     setSex('male')
   }
 
-  const r = idealWeight(n(height), sex)
+  const r = heightValid ? idealWeight(n(height), sex) : null
 
   return (
     <PalmCard className="palm-page-enter p-5">
@@ -28,11 +32,11 @@ export function IdealWeightCalc() {
         </span>
       </SectionTitle>
       <p className="text-xs text-muted-foreground -mt-2 mb-4">
-        Reference body weight from the Devine, Hamwi and Robinson formulas, plus a ±2 SD healthy range.
+        Compare reference weight estimates from the Devine, Hamwi and Robinson formulas.
       </p>
 
       <div className="space-y-3">
-        <Field label="Height" suffix="cm" value={height} onChange={setHeight} />
+        <Field label="Height" suffix="cm" value={height} onChange={setHeight} error={heightError} />
 
         <label className="block">
           <div className="text-sm font-medium mb-1.5">Sex</div>
@@ -53,10 +57,10 @@ export function IdealWeightCalc() {
         </label>
       </div>
 
-      <div className="mt-5">
+      {r && <div className="mt-5">
         <PalmDisplay
-          label="Healthy Range (±2 SD)"
-          value={`${formatNumber(r.sdRange.low, 1)} – ${formatNumber(r.sdRange.high, 1)} kg`}
+          label="Range of formula estimates"
+          value={`${formatNumber(r.low, 1)} – ${formatNumber(r.high, 1)} kg`}
           sub={`Average of 3 formulas = ${formatNumber(r.average, 1)} kg`}
         />
         <div className="px-1">
@@ -64,14 +68,8 @@ export function IdealWeightCalc() {
           <ResultRow label="Hamwi" value={`${formatNumber(r.hamwi, 1)} kg`} />
           <ResultRow label="Robinson" value={`${formatNumber(r.robinson, 1)} kg`} />
           <ResultRow label="Average" value={`${formatNumber(r.average, 1)} kg`} />
-          <ResultRow label="Std Deviation" value={`${formatNumber(r.sd, 1)} kg`} />
-          <ResultRow label="Low (−2 SD)" value={`${formatNumber(r.sdRange.low, 1)} kg`} highlight />
-          <ResultRow label="High (+2 SD)" value={`${formatNumber(r.sdRange.high, 1)} kg`} highlight />
         </div>
-        <div className="text-[11px] text-muted-foreground/70 mt-2 leading-snug">
-          ±2 SD covers ≈ 95 % of the healthy population — values outside this range warrant a closer look.
-        </div>
-      </div>
+      </div>}
     </PalmCard>
   )
 }

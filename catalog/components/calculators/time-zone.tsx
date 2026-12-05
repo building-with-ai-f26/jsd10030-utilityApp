@@ -204,7 +204,7 @@ export function TimeZoneConverter() {
       <PalmDisplay label={`Home · ${homeLabel}`} value={formatTimeInZoneFull(now, homeTz)} sub={`${formatOffsetLabel(homeTz, now)} · ${homeTz}`} />
 
       <div className="px-1 mb-3">
-        <ResultRow label="Local Date" value={new Intl.DateTimeFormat(undefined, { weekday: 'short', month: 'short', day: 'numeric' }).format(now)} />
+        <ResultRow label="Local Date" value={new Intl.DateTimeFormat(undefined, { timeZone: homeTz, weekday: 'short', month: 'short', day: 'numeric' }).format(now)} />
         <ResultRow label="UTC Offset" value={formatOffsetLabel(homeTz, now)} />
         <ResultRow label="Time Format" value={formatTimeInZone(now, homeTz)} />
       </div>

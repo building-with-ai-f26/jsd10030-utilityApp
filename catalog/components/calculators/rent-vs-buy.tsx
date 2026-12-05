@@ -37,19 +37,7 @@ export function RentVsBuyCalc() {
     setCurrency(getPreferredCurrency('USD'))
   }
 
-  const {
-    downPayment,
-    loan,
-    monthlyMortgage,
-    homeValueAtSale,
-    remainingBalance,
-    netProceeds,
-    totalBuyCost,
-    totalRentCost,
-    netBuyCost,
-    savings,
-    recommendation,
-  } = rentVsBuy(
+  const result = rentVsBuy(
     n(homePrice),
     n(downPct),
     n(rate),
@@ -62,9 +50,7 @@ export function RentVsBuyCalc() {
     n(rentInflation),
     n(years),
   )
-
-  const cheaper = recommendation === 'buy' ? 'Buy' : 'Rent'
-  const costDiff = Math.abs(savings)
+  const cheaper = result?.recommendation === 'buy' ? 'Buy' : 'Rent'
 
   return (
     <PalmCard className="palm-page-enter p-5">
@@ -105,40 +91,40 @@ export function RentVsBuyCalc() {
         <CurrencySelect value={currency} onChange={setCurrency} />
       </div>
 
-      <div className="mt-5">
+      {result ? <div className="mt-5">
         <PalmDisplay
           label={`${cheaper} saves`}
-          value={formatCurrency(costDiff, currency)}
+          value={formatCurrency(Math.abs(result.savings), currency)}
           sub={`Over ${years} years — net cost of buying vs renting`}
         />
         <div className="px-1">
-          <ResultRow label="Down Payment" value={formatCurrency(downPayment, currency)} />
-          <ResultRow label="Loan Amount" value={formatCurrency(loan, currency)} />
-          <ResultRow label="Monthly Mortgage" value={formatCurrency(monthlyMortgage, currency)} />
+          <ResultRow label="Down Payment" value={formatCurrency(result.downPayment, currency)} />
+          <ResultRow label="Loan Amount" value={formatCurrency(result.loan, currency)} />
+          <ResultRow label="Monthly Mortgage" value={formatCurrency(result.monthlyMortgage, currency)} />
           <ResultRow
             label="Home Value at Sale"
-            value={formatCurrency(homeValueAtSale, currency)}
+            value={formatCurrency(result.homeValueAtSale, currency)}
           />
           <ResultRow
             label="Remaining Balance"
-            value={formatCurrency(remainingBalance, currency)}
+            value={formatCurrency(result.remainingBalance, currency)}
           />
-          <ResultRow label="Net Sale Proceeds" value={formatCurrency(netProceeds, currency)} />
-          <ResultRow label="Total Buy Cost" value={formatCurrency(totalBuyCost, currency)} />
-          <ResultRow label="Total Rent Cost" value={formatCurrency(totalRentCost, currency)} />
-          <ResultRow label="Net Buy Cost" value={formatCurrency(netBuyCost, currency)} />
+          <ResultRow label="Net Sale Proceeds" value={formatCurrency(result.netProceeds, currency)} />
+          <ResultRow label="Total Buy Cost" value={formatCurrency(result.totalBuyCost, currency)} />
+          <ResultRow label="Total Rent Cost" value={formatCurrency(result.totalRentCost, currency)} />
+          <ResultRow label="Net Buy Cost" value={formatCurrency(result.netBuyCost, currency)} />
           <ResultRow
-            label={savings > 0 ? 'Rent − Buy (savings)' : 'Buy − Rent (extra)'}
-            value={formatCurrency(Math.abs(savings), currency)}
+            label={result.savings > 0 ? 'Rent − Buy (savings)' : 'Buy − Rent (extra)'}
+            value={formatCurrency(Math.abs(result.savings), currency)}
             highlight
           />
           <ResultRow
             label="Recommendation"
             value={cheaper}
-            sub={`Saves ${formatCurrency(costDiff, currency)} over ${formatNumber(n(years), 0)} years`}
+            sub={`Saves ${formatCurrency(Math.abs(result.savings), currency)} over ${formatNumber(n(years), 2)} years`}
           />
         </div>
-      </div>
+      </div> : <p role="status" className="mt-5">Enter a positive home price and holding period, 0–100% down, and a positive mortgage term for a financed purchase. Enter periods in whole months and growth rates of −100% or higher.</p>}
     </PalmCard>
   )
 }

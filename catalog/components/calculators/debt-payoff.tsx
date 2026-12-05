@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { debtPayoff } from '@/lib/extra'
+import { debtPayoff, payoffSchedule, maxScheduleMonths } from '@/lib/payoff.js'
 import { formatCurrency, formatNumber, n } from '@/lib/calc'
 import { currencySymbol, currencyFlag } from '@/lib/currencies'
 import { getPreferredCurrency } from '@/lib/preferred-currency'
@@ -10,31 +10,14 @@ import { ExportButtons } from '@/components/palm/export-buttons'
 import { haptic } from '@/lib/haptic'
 import { CreditCard as CreditCardIcon } from 'lucide-react'
 
-function fmtMonths(m: number): string {
+function fmtMonths(m: number | null): string {
+  if (m === null) return 'Unavailable'
   if (!isFinite(m)) return 'Never'
   const yrs = Math.floor(m / 12)
   const mos = Math.round(m % 12)
   if (yrs === 0) return `${mos} mo`
   if (mos === 0) return `${yrs} yr`
   return `${yrs} yr ${mos} mo`
-}
-
-/** Build a month-by-month payoff schedule for a debt at given monthly payment. */
-function payoffSchedule(balance: number, apr: number, payment: number) {
-  const r = apr / 12 / 100
-  let bal = balance
-  let month = 0
-  const rows: { month: number; principal: number; interest: number; balance: number }[] = []
-  while (bal > 0 && month < 1200) {
-    const interest = bal * r
-    let principal = payment - interest
-    if (principal <= 0) break
-    if (principal > bal) principal = bal
-    bal -= principal
-    month++
-    rows.push({ month, principal, interest, balance: Math.max(0, bal) })
-  }
-  return rows
 }
 
 export function DebtPayoffCalc() {
@@ -63,10 +46,14 @@ export function DebtPayoffCalc() {
 
   // Build the "with extra" schedule for the PDF.
   const schedule = React.useMemo(
-    () => payoffSchedule(n(balance), n(apr), n(current) + n(extra)),
-    [balance, apr, current, extra],
+    () => payoffSchedule(n(balance), n(apr), n(current) + n(extra), monthsWithExtra),
+    [balance, apr, current, extra, monthsWithExtra],
   )
 
+  const amount = (value: number | null) =>
+    value !== null && Number.isFinite(value) ? formatCurrency(value, currency) : 'Unavailable'
+  const reduction = interestSaved !== null && interestWithoutExtra > 0
+    ? `${formatNumber(interestSaved / interestWithoutExtra * 100, 1)}% reduction` : undefined
   const pdfSpec = {
     title: 'Debt Payoff Calculator',
     kicker: 'Finance',
@@ -83,14 +70,16 @@ export function DebtPayoffCalc() {
     resultValue: fmtMonths(monthsSaved),
     resultSub: isFinite(monthsWithExtra)
       ? `${fmtMonths(monthsWithoutExtra)} → ${fmtMonths(monthsWithExtra)}`
-      : 'Current payment never pays off',
+      : 'The monthly payments do not cover the interest.',
     breakdown: [
       { label: 'Without Extra', value: fmtMonths(monthsWithoutExtra) },
       { label: 'With Extra', value: fmtMonths(monthsWithExtra) },
       { label: 'Time Saved', value: fmtMonths(monthsSaved), highlight: true },
-      { label: 'Interest Without Extra', value: formatCurrency(interestWithoutExtra, currency) },
-      { label: 'Interest With Extra', value: formatCurrency(interestWithExtra, currency) },
-      { label: 'Interest Saved', value: formatCurrency(interestSaved, currency), highlight: true, sub: `${formatNumber((interestSaved / Math.max(interestWithoutExtra, 1)) * 100, 1)}% reduction` },
+      { label: 'Interest Without Extra', value: amount(interestWithoutExtra) },
+      { label: 'Interest With Extra', value: amount(interestWithExtra) },
+      ...(Number.isFinite(monthsWithExtra) && monthsWithExtra > maxScheduleMonths
+        ? [{ label: 'Schedule', value: `Full schedule exceeds the ${maxScheduleMonths}-month export limit.` }] : []),
+      { label: 'Interest Saved', value: amount(interestSaved), highlight: true, sub: reduction },
     ],
     schedule: schedule.map((row) => ({
       period: row.month,
@@ -103,6 +92,11 @@ export function DebtPayoffCalc() {
     currencySymbol: currencySymbol(currency),
     filename: `debt-payoff-${apr}pct`,
   }
+
+  const pdfPreview = pdfSpec.schedule.length > 24
+    ? { ...pdfSpec, scheduleTitle: 'PAYOFF SCHEDULE: FIRST AND LAST 6 MONTHS (FULL SCHEDULE IN CSV)',
+        schedule: [...pdfSpec.schedule.slice(0, 6), ...pdfSpec.schedule.slice(-6)] }
+    : pdfSpec
 
   return (
     <PalmCard className="palm-page-enter p-5">
@@ -127,36 +121,14 @@ export function DebtPayoffCalc() {
       </div>
 
       <div className="mt-5">
-        <PalmDisplay
-          label="Time Saved"
-          value={fmtMonths(monthsSaved)}
-          sub={isFinite(monthsWithExtra)
-            ? `${fmtMonths(monthsWithoutExtra)} → ${fmtMonths(monthsWithExtra)}`
-            : 'Current payment never pays off'}
-        />
+        <PalmDisplay label={pdfSpec.resultLabel} value={pdfSpec.resultValue} sub={pdfSpec.resultSub} />
         <div className="px-1">
-          <ResultRow label="Without Extra" value={fmtMonths(monthsWithoutExtra)} />
-          <ResultRow label="With Extra" value={fmtMonths(monthsWithExtra)} />
-          <ResultRow label="Time Saved" value={fmtMonths(monthsSaved)} highlight />
-          <ResultRow
-            label="Interest Without Extra"
-            value={formatCurrency(interestWithoutExtra, currency)}
-          />
-          <ResultRow
-            label="Interest With Extra"
-            value={formatCurrency(interestWithExtra, currency)}
-          />
-          <ResultRow
-            label="Interest Saved"
-            value={formatCurrency(interestSaved, currency)}
-            highlight
-            sub={`${formatNumber((interestSaved / Math.max(interestWithoutExtra, 1)) * 100, 1)}% reduction`}
-          />
+          {pdfSpec.breakdown.map(row => <ResultRow key={row.label} {...row} />)}
         </div>
       </div>
 
       <div className="mt-4 flex items-center justify-end">
-        <ExportButtons pdf={pdfSpec} csv={{
+        <ExportButtons pdf={pdfPreview} csv={{
           title: 'Debt Payoff Calculator',
           inputs: pdfSpec.inputs,
           breakdown: pdfSpec.breakdown,

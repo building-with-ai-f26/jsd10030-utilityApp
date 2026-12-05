@@ -25,6 +25,8 @@ export function NetProfitCalc() {
 
   const r = netProfit(n(revenue), n(cogs), n(opex), n(taxRate))
 
+  const margin = (value: number | null) => value === null ? 'Undefined — revenue is zero' : `${formatNumber(value, 2)}%`
+
   return (
     <PalmCard className="palm-page-enter p-5">
       <SectionTitle kicker="Business">
@@ -50,7 +52,7 @@ export function NetProfitCalc() {
         <PalmDisplay
           label="Net Profit"
           value={formatCurrency(r.net, currency)}
-          sub={`Net margin ${formatNumber(r.netMargin, 2)}% · gross margin ${formatNumber(r.grossMargin, 2)}%`}
+          sub={`Net margin ${margin(r.netMargin)} · gross margin ${margin(r.grossMargin)}`}
         />
         <div className="px-1">
           <ResultRow label="Revenue" value={formatCurrency(n(revenue), currency)} />
@@ -60,8 +62,8 @@ export function NetProfitCalc() {
           <ResultRow label="Operating Profit" value={formatCurrency(r.operatingProfit, currency)} highlight />
           <ResultRow label={`Tax (${formatNumber(n(taxRate), 2)}%)`} value={formatCurrency(r.tax, currency)} />
           <ResultRow label="Net Profit" value={formatCurrency(r.net, currency)} highlight />
-          <ResultRow label="Gross Margin" value={`${formatNumber(r.grossMargin, 2)}%`} />
-          <ResultRow label="Net Margin" value={`${formatNumber(r.netMargin, 2)}%`} />
+          <ResultRow label="Gross Margin" value={`${margin(r.grossMargin)}`} />
+          <ResultRow label="Net Margin" value={`${margin(r.netMargin)}`} />
         </div>
       </div>
     </PalmCard>

@@ -41,18 +41,19 @@ export function ProfitMarginCalc() {
         <CurrencySelect value={currency} onChange={setCurrency} />
       </div>
 
+      {margin === null && <p role="status">Margin percentage is undefined when revenue is zero. The monetary profit or loss is still shown.</p>}
       <div className="mt-5">
         <PalmDisplay
           label="Profit Margin"
-          value={`${formatNumber(margin, 2)}%`}
+          value={margin === null ? 'Undefined' : `${formatNumber(margin, 2)}%`}
           sub={`Profit ${formatCurrency(profit, currency)} on revenue ${formatCurrency(n(revenue), currency)}`}
         />
         <div className="px-1">
           <ResultRow label="Revenue" value={formatCurrency(n(revenue), currency)} />
           <ResultRow label="Cost" value={formatCurrency(n(cost), currency)} />
           <ResultRow label="Profit" value={formatCurrency(profit, currency)} highlight />
-          <ResultRow label="Margin" value={`${formatNumber(margin, 2)}%`} sub="Profit ÷ revenue" highlight />
-          <ResultRow label="Markup" value={`${formatNumber(markupPct, 2)}%`} sub="Profit ÷ cost" />
+          <ResultRow label="Margin" value={margin === null ? 'Undefined' : `${formatNumber(margin, 2)}%`} sub="Profit ÷ revenue" highlight />
+          <ResultRow label="Markup" value={markupPct === null ? 'Undefined' : `${formatNumber(markupPct, 2)}%`} sub="Profit ÷ cost" />
         </div>
       </div>
     </PalmCard>

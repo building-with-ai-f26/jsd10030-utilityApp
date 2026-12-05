@@ -16,9 +16,9 @@ export function WorkHoursCalc() {
     setBreakMin('30')
   }
 
-  const result = workHours(clockIn, clockOut, n(breakMin))
+  const result = workHours(clockIn, clockOut, breakMin.trim() ? Number(breakMin) : NaN)
 
-  const totalMinutes = Math.round(result.minutes)
+  const totalMinutes = Math.round(result?.minutes ?? 0)
   const hours = Math.floor(totalMinutes / 60)
   const minutes = String(totalMinutes % 60).padStart(2, '0')
 
@@ -43,7 +43,7 @@ export function WorkHoursCalc() {
         <Field label="Break" suffix="minutes" value={breakMin} onChange={setBreakMin} />
       </div>
 
-      <div className="mt-5">
+      {result ? <div className="mt-5">
         <PalmDisplay
           label="Hours Worked"
           value={`${hours}:${minutes}`}
@@ -55,7 +55,7 @@ export function WorkHoursCalc() {
           <ResultRow label="Formatted" value={result.formatted} />
           <ResultRow label="Break" value={`${formatNumber(n(breakMin), 0)} min`} />
         </div>
-      </div>
+      </div> : <p role="status" className="mt-5">Enter valid times (00:00–23:59 or AM/PM) and a nonnegative whole-minute break no longer than the shift.</p>}
     </PalmCard>
   )
 }

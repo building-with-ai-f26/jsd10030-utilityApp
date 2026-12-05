@@ -56,3 +56,40 @@ export function propertyRoi(homePrice, downPaymentPct, rate, monthlyRent, annual
     totalReturn, totalRoi, annualizedRoi };
   return Object.values(result).every(value => value === null || Number.isFinite(value)) ? result : null;
 }
+
+// Property costs and rent grow annually. Prorate a partial final year.
+function costsDuringHold(annualCost, growth, years) {
+  const fullYears = Math.floor(years);
+  const logGrowth = Math.log1p(growth / 100);
+  const fullYearFactor = growth === 0 ? fullYears
+    : fullYears === 0 ? 0 : Math.expm1(fullYears * logGrowth) / (growth / 100);
+  const finalYearFactor = fullYears === 0 ? 1 : Math.pow(1 + growth / 100, fullYears);
+  return annualCost * (fullYearFactor + (years - fullYears) * finalYearFactor);
+}
+
+export function rentVsBuy(homePrice, downPaymentPct, mortgageRate, mortgageYears,
+  propertyTaxRate, homeInsurance, maintenancePct, appreciationRate, monthlyRent, rentInflation, years) {
+  const downPayment = homePrice * downPaymentPct / 100;
+  const loan = homePrice - downPayment;
+  const term = wholeMonths(mortgageYears);
+  const hold = wholeMonths(years);
+  if (![homePrice, downPaymentPct, mortgageRate, propertyTaxRate, homeInsurance, maintenancePct,
+    appreciationRate, monthlyRent, rentInflation].every(Number.isFinite)
+    || homePrice <= 0 || downPaymentPct < 0 || downPaymentPct > 100 || mortgageRate < 0
+    || !(hold > 0) || (loan > 0 && !(term > 0)) || rentInflation < -100 || appreciationRate < -100) return null;
+  const rate = mortgageRate / 1200;
+  const monthlyMortgage = loan > 0 ? loan / paymentFactor(rate, term) : 0;
+  const paidMonths = loan > 0 ? Math.min(hold, term) : 0;
+  const remainingBalance = loan > 0 ? monthlyMortgage * paymentFactor(rate, term - paidMonths) : 0;
+  const annualPropertyCosts = homePrice * (propertyTaxRate + maintenancePct) / 100;
+  const totalBuyCost = downPayment + monthlyMortgage * paidMonths + homeInsurance * years
+    + costsDuringHold(annualPropertyCosts, appreciationRate, years);
+  const totalRentCost = costsDuringHold(monthlyRent * 12, rentInflation, years);
+  const homeValueAtSale = homePrice * Math.pow(1 + appreciationRate / 100, years);
+  const netProceeds = homeValueAtSale - remainingBalance;
+  const netBuyCost = totalBuyCost - netProceeds;
+  const savings = totalRentCost - netBuyCost;
+  if (![totalBuyCost, totalRentCost, netBuyCost, savings].every(Number.isFinite)) return null;
+  return { downPayment, loan, monthlyMortgage, homeValueAtSale, remainingBalance, netProceeds,
+    totalBuyCost, totalRentCost, netBuyCost, savings, recommendation: savings > 0 ? 'buy' : 'rent' };
+}

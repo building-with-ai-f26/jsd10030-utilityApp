@@ -1,3 +1,4 @@
+import { validHeight } from '@/lib/accuracy.js'
 import { catalogSession } from '@/lib/catalog-session'
 
 import * as React from 'react'
@@ -24,6 +25,9 @@ export function BmiCalc() {
   const [weight, setWeight] = React.useState('70')
   const [height, setHeight] = React.useState('170')
 
+  const heightValid = validHeight(height)
+  const heightError = heightValid ? undefined : 'Enter a height greater than zero.'
+
   const reset = () => {
     setUnit('metric')
     setWeight('70')
@@ -31,11 +35,11 @@ export function BmiCalc() {
   }
 
   const isMetric = unit === 'metric'
-  const { value, category } = bmi(
+  const { value, category } = heightValid ? bmi(
     n(weight),
     n(height),
     isMetric,
-  )
+  ) : { value: 0, category: '' }
 
   const weightSuffix = isMetric ? 'kg' : 'lb'
   const heightSuffix = isMetric ? 'cm' : 'in'
@@ -82,10 +86,10 @@ export function BmiCalc() {
 
       <div className="space-y-3">
         <Field label="Weight" suffix={weightSuffix} value={weight} onChange={setWeight} />
-        <Field label="Height" suffix={heightSuffix} value={height} onChange={setHeight} />
+        <Field label="Height" suffix={heightSuffix} value={height} onChange={setHeight} error={heightError} />
       </div>
 
-      <div className="mt-5">
+      {heightValid && <div className="mt-5">
         <PalmDisplay
           label="Body Mass Index"
           value={formatNumber(value, 1)}
@@ -98,7 +102,7 @@ export function BmiCalc() {
           <ResultRow label="Overweight" sub="25.0 – 29.9" value="25.0 – 29.9" />
           <ResultRow label="Obese" sub="BMI ≥ 30" value="≥ 30" />
         </div>
-      </div>
+      </div>}
     </PalmCard>
   )
 }

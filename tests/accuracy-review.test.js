@@ -31,3 +31,15 @@ test('short-term refinance can raise payments while lowering lifetime costs', ()
   assert.ok(newMonthly > oldMonthly && lifetimeSavings > 0);
   assert.match(refinanceSummary({ monthlySavings: oldMonthly - newMonthly, lifetimeSavings, breakEvenMonths: Infinity }), /Higher monthly payment, lower lifetime cost/);
 });
+
+test('net profit retains zero-revenue losses and distinguishes genuine zero margins', async () => {
+  const { netProfit } = await import('../catalog/lib/accuracy.js');
+  assert.deepEqual(netProfit(0, 50, 0, 0), { grossProfit: -50, operatingProfit: -50, tax: 0, net: -50, grossMargin: null, netMargin: null });
+  assert.equal(netProfit(100, 100, 0, 0).grossMargin, 0);
+  assert.equal(netProfit(100, 100, 0, 0).netMargin, 0);
+});
+test('height must be present, finite and positive in every unit system', async () => {
+  const { validHeight } = await import('../catalog/lib/accuracy.js');
+  for (const v of ['', ' ', '0', '-1', 'NaN', 'Infinity']) assert.equal(validHeight(v), false);
+  for (const v of ['175', '67', '0.5']) assert.equal(validHeight(v), true);
+});

@@ -5272,76 +5272,99 @@
               0,
               50,
               0,
-              20
+              0
             ],
             "expected": {
+              "Gross Profit": -50,
               "Net Profit": -50,
-              "Net Margin": "Undefined"
+              "Gross Margin": "Undefined — revenue is zero",
+              "Net Margin": "Undefined — revenue is zero"
             },
-            "basis": "Loss −50; net margin cannot divide by zero revenue"
+            "basis": "Loss −50; both margins cannot divide by zero revenue"
           },
           "expected": {
+            "Gross Profit": -50,
             "Net Profit": -50,
-            "Net Margin": "Undefined"
+            "Gross Margin": "Undefined — revenue is zero",
+            "Net Margin": "Undefined — revenue is zero"
           },
-          "basis": "Loss −50; net margin cannot divide by zero revenue",
-          "status": "FAIL",
-          "error": "Net Margin: expected Undefined, observed ['0%']",
-          "observed": [
-            {
-              "label": "Net Profit",
-              "value": "-$50",
-              "note": "Net margin 0% · gross margin 0%"
-            },
-            {
-              "label": "Revenue",
-              "value": "$0",
-              "note": null
-            },
-            {
-              "label": "COGS",
-              "value": "$50",
-              "note": null
-            },
-            {
-              "label": "Gross Profit",
-              "value": "-$50",
-              "note": null
-            },
-            {
-              "label": "Operating Expenses",
-              "value": "$0",
-              "note": null
-            },
-            {
-              "label": "Operating Profit",
-              "value": "-$50",
-              "note": null
-            },
-            {
-              "label": "Tax (20%)",
-              "value": "$0",
-              "note": null
-            },
-            {
-              "label": "Net Profit",
-              "value": "-$50",
-              "note": null
-            },
-            {
-              "label": "Gross Margin",
-              "value": "0%",
-              "note": null
-            },
-            {
-              "label": "Net Margin",
-              "value": "0%",
-              "note": null
-            }
-          ]
+          "basis": "Loss −50; both margins cannot divide by zero revenue",
+          "observed": {
+            "results": [
+              {
+                "label": "Net Profit",
+                "value": "-$50",
+                "note": "Net margin Undefined — revenue is zero · gross margin Undefined — revenue is zero"
+              },
+              {
+                "label": "Revenue",
+                "value": "$0",
+                "note": null
+              },
+              {
+                "label": "COGS",
+                "value": "$50",
+                "note": null
+              },
+              {
+                "label": "Gross Profit",
+                "value": "-$50",
+                "note": null
+              },
+              {
+                "label": "Operating Expenses",
+                "value": "$0",
+                "note": null
+              },
+              {
+                "label": "Operating Profit",
+                "value": "-$50",
+                "note": null
+              },
+              {
+                "label": "Tax (0%)",
+                "value": "$0",
+                "note": null
+              },
+              {
+                "label": "Net Profit",
+                "value": "-$50",
+                "note": null
+              },
+              {
+                "label": "Gross Margin",
+                "value": "Undefined — revenue is zero",
+                "note": null
+              },
+              {
+                "label": "Net Margin",
+                "value": "Undefined — revenue is zero",
+                "note": null
+              }
+            ],
+            "input_controls": [
+              {
+                "label": "Revenue",
+                "value": "0"
+              },
+              {
+                "label": "COGS",
+                "value": "50"
+              },
+              {
+                "label": "Operating Expenses",
+                "value": "0"
+              },
+              {
+                "label": "Tax Rate",
+                "value": "0"
+              }
+            ]
+          },
+          "status": "PASS"
         }
       ],
-      "status": "FAIL"
+      "status": "PASS"
     },
     {
       "id": "cashback",
@@ -6433,7 +6456,7 @@
             "results": [
               {
                 "label": "Elapsed time",
-                "value": "00:01.55",
+                "value": "00:01.52",
                 "note": "0 laps"
               }
             ],
@@ -7369,43 +7392,13 @@
           },
           "expected": {},
           "basis": "Zero height cannot define BMI",
-          "status": "FAIL",
-          "error": "Invalid input still has a primary result",
-          "observed": [
-            {
-              "label": "Body Mass Index",
-              "value": "0",
-              "note": "Underweight"
-            },
-            {
-              "label": "Category",
-              "value": "Underweight",
-              "note": null
-            },
-            {
-              "label": "Underweight",
-              "value": "< 18.5",
-              "note": "BMI < 18.5"
-            },
-            {
-              "label": "Normal",
-              "value": "18.5 – 24.9",
-              "note": "18.5 – 24.9"
-            },
-            {
-              "label": "Overweight",
-              "value": "25.0 – 29.9",
-              "note": "25.0 – 29.9"
-            },
-            {
-              "label": "Obese",
-              "value": "≥ 30",
-              "note": "BMI ≥ 30"
-            }
-          ]
+          "observed": {
+            "validation": "PERSONAL\nBMI\n\nBody Mass Index from weight and height, with the standard WHO weight category.\n\nUnits\nMetric (kg / cm)\nImperial (lb / in)\nWeight\nkg\nHeight\ncm\nEnter a height greater than zero."
+          },
+          "status": "PASS"
         }
       ],
-      "status": "FAIL"
+      "status": "PASS"
     },
     {
       "id": "bmr",
@@ -7498,38 +7491,13 @@
           },
           "expected": {},
           "basis": "Zero height outside meaningful BMR input",
-          "status": "FAIL",
-          "error": "Invalid input still has a primary result",
-          "observed": [
-            {
-              "label": "Total Daily Energy",
-              "value": "938 kcal",
-              "note": "BMR 605 kcal × 1.55 activity"
-            },
-            {
-              "label": "BMR (at rest)",
-              "value": "605 kcal",
-              "note": null
-            },
-            {
-              "label": "Maintenance",
-              "value": "938 kcal",
-              "note": null
-            },
-            {
-              "label": "Lose (~0.5 kg/wk)",
-              "value": "545 kcal",
-              "note": null
-            },
-            {
-              "label": "Gain (~0.5 kg/wk)",
-              "value": "1,438 kcal",
-              "note": null
-            }
-          ]
+          "observed": {
+            "validation": "PERSONAL\nBMR / TDEE\n\nMifflin-St Jeor BMR scaled by your activity level to find your Total Daily Energy Expenditure.\n\nAge\nyrs\nWeight\nkg\nSex\nMale\nFemale\nHeight\ncm\nEnter a height greater than zero.\nActivity Level\nSedentary (little or no exercise)\nLight (1–3 days/week)\nModerate (3–5 days/week)\nActive (6–7 days/week)\nVery Active (physical job)"
+          },
+          "status": "PASS"
         }
       ],
-      "status": "FAIL"
+      "status": "PASS"
     },
     {
       "id": "idealweight",
@@ -7604,38 +7572,13 @@
           },
           "expected": {},
           "basis": "Zero height outside reference formula domain",
-          "status": "FAIL",
-          "error": "Invalid input still has a primary result",
-          "observed": [
-            {
-              "label": "Range of formula estimates",
-              "value": "48 – 52 kg",
-              "note": "Average of 3 formulas = 50 kg"
-            },
-            {
-              "label": "Devine",
-              "value": "50 kg",
-              "note": null
-            },
-            {
-              "label": "Hamwi",
-              "value": "48 kg",
-              "note": null
-            },
-            {
-              "label": "Robinson",
-              "value": "52 kg",
-              "note": null
-            },
-            {
-              "label": "Average",
-              "value": "50 kg",
-              "note": null
-            }
-          ]
+          "observed": {
+            "validation": "PERSONAL\nIdeal Weight\n\nCompare reference weight estimates from the Devine, Hamwi and Robinson formulas.\n\nHeight\ncm\nEnter a height greater than zero.\nSex\nMale\nFemale"
+          },
+          "status": "PASS"
         }
       ],
-      "status": "FAIL"
+      "status": "PASS"
     },
     {
       "id": "numbase",
@@ -8073,15 +8016,112 @@
     }
   ],
   "totals": {
-    "PASS": 51,
-    "FAIL": 4,
+    "PASS": 55,
+    "FAIL": 0,
     "BLOCKED": 0
   },
+  "rerun_notes": {
+    "first_inventory_totals": {
+      "PASS": 54,
+      "BLOCKED": 1
+    },
+    "date_difference_first_attempt": {
+      "id": "datediff",
+      "name": "Date Difference",
+      "cases": [
+        {
+          "kind": "ordinary",
+          "inputs": {
+            "values": [
+              "2025-01-01",
+              "2026-01-01"
+            ],
+            "expected": {
+              "Days": 365,
+              "Months": 12,
+              "Years": 1
+            },
+            "basis": "2025 is a nonleap calendar year"
+          },
+          "expected": {
+            "Days": 365,
+            "Months": 12,
+            "Years": 1
+          },
+          "basis": "2025 is a nonleap calendar year",
+          "observed": [],
+          "status": "BLOCKED",
+          "error": "Locator.click: Timeout 4000ms exceeded.\nCall log:\n  - waiting for locator(\"nav a[href=\\\"#saved-results\\\"]\")\n"
+        },
+        {
+          "kind": "edge",
+          "inputs": {
+            "values": [
+              "2025-02-28",
+              "2025-01-31"
+            ],
+            "expected": {
+              "Days": 28,
+              "Months": 1
+            },
+            "basis": "Reverse range; end-of-month calendar rule"
+          },
+          "expected": {
+            "Days": 28,
+            "Months": 1
+          },
+          "basis": "Reverse range; end-of-month calendar rule",
+          "observed": {
+            "results": [
+              {
+                "label": "Days Between",
+                "value": "28",
+                "note": "4 weeks · 1 month · 0 years"
+              },
+              {
+                "label": "Days",
+                "value": "28",
+                "note": null
+              },
+              {
+                "label": "Weeks",
+                "value": "4",
+                "note": null
+              },
+              {
+                "label": "Months",
+                "value": "1",
+                "note": null
+              },
+              {
+                "label": "Years",
+                "value": "0",
+                "note": null
+              }
+            ],
+            "input_controls": [
+              {
+                "label": "Start Date",
+                "value": "2025-02-28"
+              },
+              {
+                "label": "End Date",
+                "value": "2025-01-31"
+              }
+            ]
+          },
+          "status": "PASS"
+        }
+      ],
+      "status": "BLOCKED"
+    },
+    "follow_up": "Date Difference rerun passed calculation and exact saved snapshot after refresh; see date-difference-recheck.json. The initial navigation timeout remains recorded here."
+  },
   "case_totals": {
-    "PASS": 107,
-    "FAIL": 4,
+    "PASS": 111,
+    "FAIL": 0,
     "BLOCKED": 0
   },
   "saved_snapshots_verified": 54,
-  "source_revision": "2a0dddb plus the five accuracy fixes in this commit; no production deployment"
+  "source_revision": "59c5740 plus the four remaining accuracy fixes in this local commit; no production deployment"
 }

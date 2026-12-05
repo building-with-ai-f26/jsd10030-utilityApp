@@ -43,7 +43,7 @@ pair('roi',c([100,150,1],{'Absolute Gain':50,'Total ROI':'50%'},'(150−100)/100
 pair('margin',c([200,120],{'Profit':80,'Margin':'40%'},'(200−120)/200'),c([0,50],{'Profit':-50,'Margin':'Undefined'},'Loss −50; cannot divide by zero revenue',text='undefined when revenue is zero'))
 pair('breakeven',c([10000,25,10],{'Break-even Units':667,'Revenue at Break-even':16675},'ceil(10000/15) ×25'),c([0,25,10],{'Break-even Units':0,'Revenue at Break-even':0},'No fixed costs'))
 pair('markup',c([100,25],{'Selling Price':125,'Profit':25},'100 ×1.25'),c([100,0],{'Selling Price':100,'Profit':0},'Zero markup'))
-pair('netprofit',c([1000,400,100,20],{'Net Profit':400,'Operating Profit':500},'1000−400−100−20% of500'),c([0,50,0,20],{'Net Profit':-50,'Net Margin':'Undefined'},'Loss −50; net margin cannot divide by zero revenue'))
+pair('netprofit',c([1000,400,100,20],{'Net Profit':400,'Operating Profit':500},'1000−400−100−20% of500'),c([0,50,0,0],{'Gross Profit':-50,'Net Profit':-50,'Gross Margin':'Undefined — revenue is zero','Net Margin':'Undefined — revenue is zero'},'Loss −50; both margins cannot divide by zero revenue'))
 pair('cashback',c([1000,5],{'Cashback Earned':50,'Net Cost':950},'1000×5%'),c([1000,0],{'Cashback Earned':0,'Net Cost':1000},'Zero cashback'))
 pair('apy',c([12],{'APY':round(((1+.12/12)**12-1)*100,2)},'Independent monthly compound-interest equation'),c([0],{'APY':'0%'},'Zero APR'))
 pair('cagr',c([100,121,2],{'CAGR':'10%','Growth Multiple':'1.21×'},'sqrt(121/100)−1'),c([0,100,2],{'Absolute Gain':100,'CAGR':'Undefined','Growth Multiple':'Undefined'},'Absolute gain100; ratio to zero undefined',text='starting value is zero'))

@@ -1,3 +1,4 @@
+import { validHeight } from '@/lib/accuracy.js'
 import * as React from 'react'
 import { idealWeight } from '@/lib/extra'
 import { formatNumber, n } from '@/lib/calc'
@@ -11,12 +12,15 @@ export function IdealWeightCalc() {
   const [height, setHeight] = React.useState('175')
   const [sex, setSex] = React.useState<Sex>('male')
 
+  const heightValid = validHeight(height)
+  const heightError = heightValid ? undefined : 'Enter a height greater than zero.'
+
   const reset = () => {
     setHeight('175')
     setSex('male')
   }
 
-  const r = idealWeight(n(height), sex)
+  const r = heightValid ? idealWeight(n(height), sex) : null
 
   return (
     <PalmCard className="palm-page-enter p-5">
@@ -32,7 +36,7 @@ export function IdealWeightCalc() {
       </p>
 
       <div className="space-y-3">
-        <Field label="Height" suffix="cm" value={height} onChange={setHeight} />
+        <Field label="Height" suffix="cm" value={height} onChange={setHeight} error={heightError} />
 
         <label className="block">
           <div className="text-sm font-medium mb-1.5">Sex</div>
@@ -53,7 +57,7 @@ export function IdealWeightCalc() {
         </label>
       </div>
 
-      <div className="mt-5">
+      {r && <div className="mt-5">
         <PalmDisplay
           label="Range of formula estimates"
           value={`${formatNumber(r.low, 1)} – ${formatNumber(r.high, 1)} kg`}
@@ -65,7 +69,7 @@ export function IdealWeightCalc() {
           <ResultRow label="Robinson" value={`${formatNumber(r.robinson, 1)} kg`} />
           <ResultRow label="Average" value={`${formatNumber(r.average, 1)} kg`} />
         </div>
-      </div>
+      </div>}
     </PalmCard>
   )
 }

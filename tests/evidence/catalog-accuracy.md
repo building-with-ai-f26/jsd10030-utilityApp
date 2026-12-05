@@ -1,5 +1,9 @@
 # Local 55-tool accuracy review — December 5, 2026
 
+**Current observed result: 55 passed, 0 failed, 0 blocked.** See the follow-up below. The original 51/55 review is preserved as history.
+
+## Original review (before the four follow-up fixes)
+
 Built candidate in Chromium, America/New_York. Inputs are synthetic. Each utility has an ordinary and an edge case; Work Hours also has an overnight case. This is sampled accuracy, not exhaustive certification. The expected values and their independent arithmetic/fixture basis are in the scenario runner. No application calculation functions are imported by that runner.
 
 **Result: 51 tools pass, 4 fail, 0 blocked.** 111 cases: 107 pass and 4 fail. 54 supported ordinary-result guest snapshots were explicitly saved, refreshed, opened and compared by every label/value/note. QR has no save action; both ASCII and Unicode PNGs were independently decoded with ZXing.
@@ -85,6 +89,19 @@ Phone sign-in/out, account isolation on the candidate, audible timer alerts, Ren
 | Moon Phase Tracker | PASS | PASS | PASS |
 | Age Calculator | PASS | PASS | PASS |
 
-Detailed inputs, independently expected values, observed screen outputs and statuses: [catalog-accuracy.json](catalog-accuracy.json). Original reproduced five findings: [accuracy-review-before.json](accuracy-review-before.json). Runner: [catalog_accuracy.py](../browser/catalog_accuracy.py). Its exit status is nonzero when findings remain.
+Original inputs, independently expected values, observed screen outputs and statuses: [catalog-accuracy-original.json](catalog-accuracy-original.json). Original reproduced five findings: [accuracy-review-before.json](accuracy-review-before.json). Runner: [catalog_accuracy.py](../browser/catalog_accuracy.py). Its exit status is nonzero when findings remain.
 
 Moon phase references: [USNO full moon March 25, 2024](https://aa.usno.navy.mil/calculated/moon/phases?date=2024-03-23&format=p&nump=5&submit=Get+Data), [USNO new moon April 8, 2024](https://aa.usno.navy.mil/calculated/moon/phases?date=2024-4-08&format=p&nump=5&submit=Get+Data).
+
+
+## Follow-up: four remaining findings fixed — December 5, 2026
+
+Current built local Chromium results: **55 tools PASS, 0 FAIL, 0 BLOCKED; 111 cases PASS.** All 54 supported ordinary-result guest snapshots survived refresh and reopened with every label/value/note matching. Refinance CSV and PDF checks passed again. The first inventory rerun had 54 PASS and one BLOCKED: Date Difference timed out waiting for My results navigation after its ordinary calculation. Its focused rerun passed both cases and saved snapshot. The initial timeout and subsequent result are retained in the current JSON; this is not presented as a flawless first run.
+
+- Net Profit: revenue $0, COGS $50, OpEx $0, tax 0% displays −$50 gross and net profit. Both margins, including the main result note and saved snapshot, say “Undefined — revenue is zero.” Revenue $100/COGS $100 instead displays genuine 0% margins.
+- BMI (metric and imperial), BMR/TDEE and Ideal Weight: blank, zero and negative heights show “Enter a height greater than zero.” beside the height field, mark it invalid, and remove all result rows. Saving is rejected, including an already-open save draft. Correcting height restores the estimate and a successful save/reopen. Recovered BMI: 70 kg/175 cm → 22.9; 154 lb/67 in → 24.1. BMR/TDEE: 30-year-old male, 75 kg/175 cm and moderate activity → 2,633 kcal maintenance; Ideal Weight: male 175 cm → Devine 70.5 kg.
+- Full deterministic suite: **258 passed**, zero failed. Production build and whitespace checks passed. Existing large PDF-export chunk warning remains.
+
+Evidence: [current full inventory](catalog-accuracy.json), [height, recovery, saved margins and draft checks](health-accuracy.json), [Date Difference recheck](date-difference-recheck.json). Reproducible browser checks: `tests/browser/catalog_accuracy.py` and `tests/browser/health_accuracy.py` (Playwright Chromium; the inventory also needs Pillow, zxing-cpp and pypdf). Currency responses remain mocked in this inventory; timers remain silent controlled-clock checks. This sampled audit does not certify all inputs, medical formulas, tax presets or guidance.
+
+Deployment remains pending. Live Render conversion/fallback, production assets, signed-in phone/account flows, physical timer audio and phone layout checks require separate verification. No new phone observations, hours or costs were recorded. The separate Product Page edit remains excluded.

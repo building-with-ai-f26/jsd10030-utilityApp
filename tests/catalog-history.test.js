@@ -32,7 +32,7 @@ test('capture selects visible declared results and skips an invalid main result'
     return { dataset: { resultLabel: 'Age', resultValue: value }, getClientRects: () => visible ? [1] : [],
       hasAttribute: () => primary };
   }
-  const root = nodes => ({ querySelectorAll: selector => {
+  const root = nodes => ({ querySelector: () => null, querySelectorAll: selector => {
     assert.equal(selector, '[data-result-label][data-result-value]'); return nodes; } });
   assert.deepEqual(captureResult(root([node('26', true), node('hidden', false, false)])), [{ label: 'Age', value: '26' }]);
   assert.deepEqual(captureResult(root([node('—', true), node('20')])), []);
@@ -41,4 +41,8 @@ test('an unconfirmed private write propagates failure without a browser save', a
   const client = { from: name => { assert.equal(name, 'utility_saved_results'); return { insert: async row => {
     assert.equal(row.owner_id, 'A'); assert.equal(row.id, entry.id); return { error: Error('offline') }; } }; } };
   await assert.rejects(accountHistory(client, 'A').save(entry), /offline/);
+});
+
+test('invalid field prevents capturing even a leftover result', () => {
+  assert.deepEqual(captureResult({ querySelector: () => ({}) }), []);
 });

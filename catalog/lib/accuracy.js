@@ -41,3 +41,17 @@ export function refinanceSummary({ monthlySavings, lifetimeSavings, breakEvenMon
   if (monthlySavings > 0 && Number.isFinite(breakEvenMonths)) return `Closing costs recovered in ${breakEvenMonths.toFixed(1)} months of payment savings.`;
   return 'Compare monthly payment and lifetime cost; payment savings do not establish suitability.';
 }
+
+export function validHeight(value) {
+  return String(value).trim() !== '' && Number.isFinite(Number(value)) && Number(value) > 0;
+}
+
+export function netProfit(revenue, cogs, opex, taxRate) {
+  const grossProfit = revenue - cogs;
+  const operatingProfit = grossProfit - opex;
+  const tax = operatingProfit > 0 ? operatingProfit * taxRate / 100 : 0;
+  const net = operatingProfit - tax;
+  return { grossProfit, operatingProfit, tax, net,
+    grossMargin: revenue === 0 ? null : grossProfit / revenue * 100,
+    netMargin: revenue === 0 ? null : net / revenue * 100 };
+}

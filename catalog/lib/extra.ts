@@ -440,20 +440,7 @@ export { breakEven } from './break-even.js'
  * 30. Net profit (full P&L: gross → operating → net)
  * ======================================================================== */
 
-export function netProfit(revenue: number, cogs: number, opex: number, taxRate: number) {
-  const grossProfit = revenue - cogs
-  const operatingProfit = grossProfit - opex
-  const tax = operatingProfit > 0 ? (operatingProfit * taxRate) / 100 : 0
-  const net = operatingProfit - tax
-  return {
-    grossProfit,
-    operatingProfit,
-    tax,
-    net,
-    grossMargin: revenue > 0 ? (grossProfit / revenue) * 100 : 0,
-    netMargin: revenue > 0 ? (net / revenue) * 100 : 0,
-  }
-}
+export { netProfit } from './accuracy.js'
 
 /* ============================================================================
  * 31. Unit conversion — 8 categories.

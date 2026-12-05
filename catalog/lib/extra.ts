@@ -402,26 +402,7 @@ export function paycheck(input: PaycheckInput): PaycheckResult {
  * 25. Work hours from time strings ("HH:MM" or "H:MM AM/PM")
  * ======================================================================== */
 
-export function workHours(clockIn: string, clockOut: string, breakMinutes = 0) {
-  function parse(t: string): number {
-    const s = t.trim().toUpperCase()
-    const period = s.match(/(AM|PM)$/)?.[1]
-    const body = period ? s.slice(0, -2).trim() : s
-    const [h, m] = body.split(':').map((x) => parseInt(x, 10))
-    let hour = h || 0
-    if (period) hour = (hour % 12) + (period === 'PM' ? 12 : 0)
-    return hour * 60 + (m || 0)
-  }
-  const start = parse(clockIn)
-  let end = parse(clockOut)
-  if (end < start) end += 24 * 60 // overnight shift
-  const minutesWorked = Math.max(0, end - start - breakMinutes)
-  return {
-    hours: minutesWorked / 60,
-    minutes: minutesWorked,
-    formatted: `${Math.floor(minutesWorked / 60)}h ${minutesWorked % 60}m`,
-  }
-}
+export { workHours } from './accuracy.js'
 
 /* ============================================================================
  * 26. Cashback
@@ -447,11 +428,7 @@ export function markup(cost: number, markupPct: number) {
  * 28. Profit margin (margin % + markup %)
  * ======================================================================== */
 
-export function profitMargin(revenue: number, cost: number) {
-  const margin = revenue > 0 ? ((revenue - cost) / revenue) * 100 : 0
-  const markupPct = cost > 0 ? ((revenue - cost) / cost) * 100 : 0
-  return { margin, markup: markupPct }
-}
+export { profitMargin } from './accuracy.js'
 
 /* ============================================================================
  * 29. Break-even (units)
@@ -1334,10 +1311,7 @@ export function formatOffsetLabel(tz: string, date: Date = new Date()): string {
  * 43. CAGR — compound annual growth rate (as a percent)
  * ======================================================================== */
 
-export function cagr(startValue: number, endValue: number, years: number) {
-  if (startValue <= 0 || years <= 0) return 0
-  return (Math.pow(endValue / startValue, 1 / years) - 1) * 100
-}
+export { cagr } from './accuracy.js'
 
 /* ============================================================================
  * 44. Rent vs Buy — full multi-year comparison.

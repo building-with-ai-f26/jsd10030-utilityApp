@@ -1,0 +1,209 @@
+[
+  {
+    "tool": "tip",
+    "input": [
+      "100",
+      "0",
+      "3"
+    ],
+    "observed": [
+      {
+        "label": "Per Person",
+        "value": "$33.33",
+        "note": "Including $0 tip each"
+      },
+      {
+        "label": "Bill Subtotal",
+        "value": "$100",
+        "note": null
+      },
+      {
+        "label": "Tip Amount",
+        "value": "$0",
+        "note": null
+      },
+      {
+        "label": "Grand Total",
+        "value": "$100",
+        "note": null
+      },
+      {
+        "label": "Tip Per Person",
+        "value": "$0",
+        "note": null
+      }
+    ]
+  },
+  {
+    "tool": "workhours",
+    "input": [
+      "09:60",
+      "17:30",
+      "30"
+    ],
+    "observed": [
+      {
+        "label": "Hours Worked",
+        "value": "7:00",
+        "note": "7h 0m"
+      },
+      {
+        "label": "Decimal Hours",
+        "value": "7",
+        "note": null
+      },
+      {
+        "label": "Total Minutes",
+        "value": "420",
+        "note": null
+      },
+      {
+        "label": "Formatted",
+        "value": "7h 0m",
+        "note": null
+      },
+      {
+        "label": "Break",
+        "value": "30 min",
+        "note": null
+      }
+    ]
+  },
+  {
+    "tool": "margin",
+    "input": [
+      "0",
+      "50"
+    ],
+    "observed": [
+      {
+        "label": "Profit Margin",
+        "value": "0%",
+        "note": "Profit -$50 on revenue $0"
+      },
+      {
+        "label": "Revenue",
+        "value": "$0",
+        "note": null
+      },
+      {
+        "label": "Cost",
+        "value": "$50",
+        "note": null
+      },
+      {
+        "label": "Profit",
+        "value": "-$50",
+        "note": null
+      },
+      {
+        "label": "Margin",
+        "value": "0%",
+        "note": "Profit \u00f7 revenue"
+      },
+      {
+        "label": "Markup",
+        "value": "-100%",
+        "note": "Profit \u00f7 cost"
+      }
+    ]
+  },
+  {
+    "tool": "cagr",
+    "input": [
+      "0",
+      "100",
+      "2"
+    ],
+    "observed": [
+      {
+        "label": "CAGR",
+        "value": "0%",
+        "note": "$0 \u2192 $100 over 2 years"
+      },
+      {
+        "label": "Starting Value",
+        "value": "$0",
+        "note": null
+      },
+      {
+        "label": "Ending Value",
+        "value": "$100",
+        "note": null
+      },
+      {
+        "label": "Absolute Gain",
+        "value": "$100",
+        "note": null
+      },
+      {
+        "label": "Total ROI",
+        "value": "0%",
+        "note": null
+      },
+      {
+        "label": "CAGR",
+        "value": "0%",
+        "note": null
+      },
+      {
+        "label": "Growth Multiple",
+        "value": "0\u00d7",
+        "note": null
+      }
+    ]
+  },
+  {
+    "tool": "refi",
+    "input": [
+      "12000",
+      "6",
+      "120",
+      "4",
+      "12",
+      "0"
+    ],
+    "observed": [
+      {
+        "label": "Monthly Savings",
+        "value": "-$888.57",
+        "note": "Refinancing is not worthwhile"
+      },
+      {
+        "label": "Old Payment",
+        "value": "$133.22",
+        "note": null
+      },
+      {
+        "label": "New Payment",
+        "value": "$1,021.8",
+        "note": null
+      },
+      {
+        "label": "Monthly Savings",
+        "value": "-$888.57",
+        "note": null
+      },
+      {
+        "label": "Old Total Interest",
+        "value": "$3,986.95",
+        "note": null
+      },
+      {
+        "label": "New Total Interest",
+        "value": "$261.59",
+        "note": null
+      },
+      {
+        "label": "Break-even",
+        "value": "\u2014",
+        "note": null
+      },
+      {
+        "label": "Lifetime Savings",
+        "value": "$3,725.37",
+        "note": "After closing costs"
+      }
+    ]
+  }
+]

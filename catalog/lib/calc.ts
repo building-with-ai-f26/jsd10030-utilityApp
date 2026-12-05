@@ -124,13 +124,7 @@ export function emi(p: number, annualRate: number, months: number) {
 export { loanEligibility } from './loan-eligibility.js'
 
 /* ===== Tip ===== */
-export function tip(bill: number, tipPercent: number, people: number) {
-  const tipAmt = (bill * tipPercent) / 100
-  const total = bill + tipAmt
-  const perPerson = people > 0 ? total / people : total
-  const tipPerPerson = people > 0 ? tipAmt / people : tipAmt
-  return { tipAmt, total, perPerson, tipPerPerson }
-}
+export { tip } from './accuracy.js'
 
 /* ===== Percentage helpers =====
  * Three modes:

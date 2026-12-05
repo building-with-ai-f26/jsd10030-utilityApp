@@ -134,3 +134,42 @@ test('simultaneous requests share one provider lookup and refresh at midnight UT
   assert.equal((await request()).status, 200);
   assert.equal(calls, 2);
 });
+
+test('future latest quote uses one UTC-today request and caches its actual earlier date', async t => {
+  const calls = [];
+  const earlier = { ...sample, date: '2026-11-15' };
+  const request = await run(t, { fetchImpl: async url => {
+    calls.push(url);
+    return Response.json(calls.length === 1 ? { ...sample, date: '2026-11-17' } : earlier);
+  } });
+  const response = await request();
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), earlier);
+  assert.deepEqual(calls, ['https://api.frankfurter.dev/v2/rate/usd/eur',
+    'https://api.frankfurter.dev/v2/rate/usd/eur?date=2026-11-16']);
+  assert.equal((await request()).status, 200);
+  assert.equal(calls.length, 2);
+});
+
+test('dated fallback accepts today, rejects another future date, and never loops', async t => {
+  for (const date of ['2026-11-16', '2026-11-17']) {
+    let calls = 0;
+    const request = await run(t, { fetchImpl: async () => {
+      calls++;
+      return Response.json({ ...sample, date: calls === 1 ? '2026-11-17' : date });
+    } });
+    const result = await request();
+    assert.equal(result.status, date === '2026-11-16' ? 200 : 502);
+    assert.equal(calls, 2);
+  }
+});
+
+test('a hanging dated fallback is bounded by the original lookup deadline', async t => {
+  let calls = 0;
+  const request = await run(t, { timeoutMs: 20, fetchImpl: async () => {
+    if (++calls === 1) return Response.json({ ...sample, date: '2026-11-17' });
+    return new Promise(() => {});
+  } });
+  assert.equal((await request()).status, 504);
+  assert.equal(calls, 2);
+});

@@ -298,26 +298,7 @@ export { dateDiff } from './date-difference.js'
 
 export type FuelMode = 'lp100km' | 'mpg' | 'kmpl'
 
-export function fuelCost(
-  distance: number,
-  efficiency: number,
-  fuelPrice: number,
-  mode: FuelMode,
-) {
-  let fuelUsed = 0
-  if (mode === 'lp100km') {
-    // distance in km, efficiency in L/100km, fuelPrice per L
-    fuelUsed = (distance / 100) * efficiency
-  } else if (mode === 'mpg') {
-    // distance in miles, efficiency in mpg, fuelPrice per gallon
-    fuelUsed = efficiency > 0 ? distance / efficiency : 0
-  } else {
-    // kmpl: distance in km, efficiency in km/L, fuelPrice per L
-    fuelUsed = efficiency > 0 ? distance / efficiency : 0
-  }
-  const cost = fuelUsed * fuelPrice
-  return { fuelUsed, cost }
-}
+export { fuelCost } from './fuel.js'
 
 /* ============================================================================
  * 22. Salary breakdown (annual → all common pay frequencies)

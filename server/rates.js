@@ -19,10 +19,11 @@ export function createRateServer({ fetchImpl = globalThis.fetch, timeoutMs = 800
       const deadline = new Promise((_, reject) => {
         timer = setTimeout(() => { controller.abort(); reject(Object.assign(new Error('Rate service timed out.'), { status: 504 })); }, timeoutMs);
       });
-      const work = async () => {
+      const today = now().toISOString().slice(0, 10);
+      const requestQuote = async (dated = false) => {
         let upstream;
         try {
-          upstream = await fetchImpl(`${UPSTREAM}/${base.toLowerCase()}/${target.toLowerCase()}`, {
+          upstream = await fetchImpl(`${UPSTREAM}/${base.toLowerCase()}/${target.toLowerCase()}${dated ? `?date=${today}` : ''}`, {
             signal: controller.signal, redirect: 'error', headers: { Accept: 'application/json' },
           });
         } catch { throw Object.assign(new Error('Rate service is unavailable. Try again later.'), { status: 502 }); }
@@ -34,12 +35,17 @@ export function createRateServer({ fetchImpl = globalThis.fetch, timeoutMs = 800
         try { data = await upstream.json(); } catch { throw new Error('Invalid rate service response.'); }
         const date = typeof data?.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(data.date) ? new Date(`${data.date}T00:00:00Z`) : new Date(NaN);
         if (data?.base !== base || data?.quote !== target || typeof data.rate !== 'number' || !Number.isFinite(data.rate) || data.rate <= 0 ||
-            !Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== data.date || data.date > now().toISOString().slice(0, 10)) {
+            !Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== data.date) {
+          throw new Error('Invalid rate service response.');
+        }
+        if (data.date > today) {
+          // A latest quote may be ahead of UTC. One dated lookup shares this deadline.
+          if (!dated) return requestQuote(true);
           throw new Error('Invalid rate service response.');
         }
         return { base, quote: target, rate: data.rate, date: data.date };
       };
-      return await Promise.race([work(), deadline]);
+      return await Promise.race([requestQuote(), deadline]);
     } finally {
       clearTimeout(timer);
     }

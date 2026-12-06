@@ -1,3 +1,4 @@
+import { validHeight } from '@/lib/accuracy.js'
 import { catalogSession } from '@/lib/catalog-session'
 
 import * as React from 'react'
@@ -47,6 +48,9 @@ export function BmrTdeeCalc() {
   })
   React.useEffect(() => { try { catalogSession.setItem(BMR_ACTIVITY_KEY, activity) } catch {} }, [activity])
 
+  const heightValid = validHeight(height)
+  const heightError = heightValid ? undefined : 'Enter a height greater than zero.'
+
   const reset = () => {
     setAge('30')
     setSex('male')
@@ -55,7 +59,7 @@ export function BmrTdeeCalc() {
     setActivity('moderate')
   }
 
-  const { bmr, tdee } = bmrTdee(n(age), sex, n(weight), n(height), activity)
+  const { bmr, tdee } = heightValid ? bmrTdee(n(age), sex, n(weight), n(height), activity) : { bmr: 0, tdee: 0 }
 
   // Calorie targets: ~500 kcal/day deficit to lose, +500 to gain.
   const lose = Math.max(bmr * 0.9, tdee - 500)
@@ -99,7 +103,7 @@ export function BmrTdeeCalc() {
           </div>
         </label>
 
-        <Field label="Height" suffix="cm" value={height} onChange={setHeight} />
+        <Field label="Height" suffix="cm" value={height} onChange={setHeight} error={heightError} />
 
         <label className="block">
           <div className="text-sm font-medium mb-1.5">Activity Level</div>
@@ -115,7 +119,7 @@ export function BmrTdeeCalc() {
         </label>
       </div>
 
-      <div className="mt-5">
+      {heightValid && <div className="mt-5">
         <PalmDisplay
           label="Total Daily Energy"
           value={`${formatNumber(tdee, 0)} kcal`}
@@ -127,7 +131,7 @@ export function BmrTdeeCalc() {
           <ResultRow label="Lose (~0.5 kg/wk)" value={`${formatNumber(lose, 0)} kcal`} highlight />
           <ResultRow label="Gain (~0.5 kg/wk)" value={`${formatNumber(gain, 0)} kcal`} highlight />
         </div>
-      </div>
+      </div>}
     </PalmCard>
   )
 }

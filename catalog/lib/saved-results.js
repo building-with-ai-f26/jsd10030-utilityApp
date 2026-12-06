@@ -3,6 +3,7 @@ const columns = 'id,tool_id,title,snapshot,created_at';
 const table = 'utility_saved_results';
 
 export function captureResult(root) {
+  if (root.querySelector('[data-result-invalid]')) return [];
   const nodes = [...root.querySelectorAll('[data-result-label][data-result-value]')]
     .filter(node => node.getClientRects().length > 0);
   const missing = node => !node.dataset.resultValue.trim() || node.dataset.resultValue.trim() === '—';

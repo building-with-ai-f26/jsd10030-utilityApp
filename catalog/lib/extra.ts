@@ -228,42 +228,7 @@ export function futureValue(presentValue: number, rate: number, periods: number)
  * 13. Debt payoff (months to payoff with / without extra payment)
  * ======================================================================== */
 
-export function debtPayoff(
-  balance: number,
-  apr: number,
-  currentPayment: number,
-  extraPayment: number,
-) {
-  const r = apr / 12 / 100
-  function simulate(payment: number) {
-    let bal = balance
-    let months = 0
-    let totalInterest = 0
-    while (bal > 0 && months < 1200) {
-      const interest = bal * r
-      let principal = payment - interest
-      if (principal <= 0) {
-        // Payment only covers interest — never pays off.
-        return { months: Infinity, totalInterest: Infinity }
-      }
-      if (principal > bal) principal = bal
-      bal -= principal
-      totalInterest += interest
-      months++
-    }
-    return { months, totalInterest }
-  }
-  const without = simulate(currentPayment)
-  const withExtra = simulate(currentPayment + extraPayment)
-  return {
-    monthsWithoutExtra: without.months,
-    monthsWithExtra: withExtra.months,
-    monthsSaved: without.months - withExtra.months,
-    interestWithoutExtra: without.totalInterest,
-    interestWithExtra: withExtra.totalInterest,
-    interestSaved: without.totalInterest - withExtra.totalInterest,
-  }
-}
+export { debtPayoff } from './payoff.js'
 
 /* ============================================================================
  * 14. Progressive income tax (slab-based)
@@ -333,26 +298,7 @@ export { dateDiff } from './date-difference.js'
 
 export type FuelMode = 'lp100km' | 'mpg' | 'kmpl'
 
-export function fuelCost(
-  distance: number,
-  efficiency: number,
-  fuelPrice: number,
-  mode: FuelMode,
-) {
-  let fuelUsed = 0
-  if (mode === 'lp100km') {
-    // distance in km, efficiency in L/100km, fuelPrice per L
-    fuelUsed = (distance / 100) * efficiency
-  } else if (mode === 'mpg') {
-    // distance in miles, efficiency in mpg, fuelPrice per gallon
-    fuelUsed = efficiency > 0 ? distance / efficiency : 0
-  } else {
-    // kmpl: distance in km, efficiency in km/L, fuelPrice per L
-    fuelUsed = efficiency > 0 ? distance / efficiency : 0
-  }
-  const cost = fuelUsed * fuelPrice
-  return { fuelUsed, cost }
-}
+export { fuelCost } from './fuel.js'
 
 /* ============================================================================
  * 22. Salary breakdown (annual → all common pay frequencies)
@@ -456,26 +402,7 @@ export function paycheck(input: PaycheckInput): PaycheckResult {
  * 25. Work hours from time strings ("HH:MM" or "H:MM AM/PM")
  * ======================================================================== */
 
-export function workHours(clockIn: string, clockOut: string, breakMinutes = 0) {
-  function parse(t: string): number {
-    const s = t.trim().toUpperCase()
-    const period = s.match(/(AM|PM)$/)?.[1]
-    const body = period ? s.slice(0, -2).trim() : s
-    const [h, m] = body.split(':').map((x) => parseInt(x, 10))
-    let hour = h || 0
-    if (period) hour = (hour % 12) + (period === 'PM' ? 12 : 0)
-    return hour * 60 + (m || 0)
-  }
-  const start = parse(clockIn)
-  let end = parse(clockOut)
-  if (end < start) end += 24 * 60 // overnight shift
-  const minutesWorked = Math.max(0, end - start - breakMinutes)
-  return {
-    hours: minutesWorked / 60,
-    minutes: minutesWorked,
-    formatted: `${Math.floor(minutesWorked / 60)}h ${minutesWorked % 60}m`,
-  }
-}
+export { workHours } from './accuracy.js'
 
 /* ============================================================================
  * 26. Cashback
@@ -501,11 +428,7 @@ export function markup(cost: number, markupPct: number) {
  * 28. Profit margin (margin % + markup %)
  * ======================================================================== */
 
-export function profitMargin(revenue: number, cost: number) {
-  const margin = revenue > 0 ? ((revenue - cost) / revenue) * 100 : 0
-  const markupPct = cost > 0 ? ((revenue - cost) / cost) * 100 : 0
-  return { margin, markup: markupPct }
-}
+export { profitMargin } from './accuracy.js'
 
 /* ============================================================================
  * 29. Break-even (units)
@@ -517,20 +440,7 @@ export { breakEven } from './break-even.js'
  * 30. Net profit (full P&L: gross → operating → net)
  * ======================================================================== */
 
-export function netProfit(revenue: number, cogs: number, opex: number, taxRate: number) {
-  const grossProfit = revenue - cogs
-  const operatingProfit = grossProfit - opex
-  const tax = operatingProfit > 0 ? (operatingProfit * taxRate) / 100 : 0
-  const net = operatingProfit - tax
-  return {
-    grossProfit,
-    operatingProfit,
-    tax,
-    net,
-    grossMargin: revenue > 0 ? (grossProfit / revenue) * 100 : 0,
-    netMargin: revenue > 0 ? (net / revenue) * 100 : 0,
-  }
-}
+export { netProfit } from './accuracy.js'
 
 /* ============================================================================
  * 31. Unit conversion — 8 categories.
@@ -1388,10 +1298,7 @@ export function formatOffsetLabel(tz: string, date: Date = new Date()): string {
  * 43. CAGR — compound annual growth rate (as a percent)
  * ======================================================================== */
 
-export function cagr(startValue: number, endValue: number, years: number) {
-  if (startValue <= 0 || years <= 0) return 0
-  return (Math.pow(endValue / startValue, 1 / years) - 1) * 100
-}
+export { cagr } from './accuracy.js'
 
 /* ============================================================================
  * 44. Rent vs Buy — full multi-year comparison.
@@ -1399,64 +1306,7 @@ export function cagr(startValue: number, endValue: number, years: number) {
  *     plus net proceeds from selling the home at the end.
  * ======================================================================== */
 
-export function rentVsBuy(
-  homePrice: number,
-  downPaymentPct: number,
-  mortgageRate: number,
-  mortgageYears: number,
-  propertyTaxRate: number,
-  homeInsurance: number,
-  maintenancePct: number,
-  appreciationRate: number,
-  monthlyRent: number,
-  rentInflation: number,
-  years: number,
-) {
-  const downPayment = (homePrice * downPaymentPct) / 100
-  const loan = homePrice - downPayment
-  const r = mortgageRate / 12 / 100
-  const n = mortgageYears * 12
-  const monthlyMortgage =
-    r === 0 ? loan / n : (loan * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1)
-  let balance = loan
-  let totalBuyCost = downPayment
-  let totalRentCost = 0
-  for (let y = 1; y <= years; y++) {
-    // Buyer annual costs (mortgage + tax + insurance + maintenance).
-    const homeValue = homePrice * Math.pow(1 + appreciationRate / 100, y - 1)
-    const yearlyTax = (homeValue * propertyTaxRate) / 100
-    const yearlyInsurance = homeInsurance
-    const yearlyMaintenance = (homeValue * maintenancePct) / 100
-    totalBuyCost += monthlyMortgage * 12 + yearlyTax + yearlyInsurance + yearlyMaintenance
-    // Rent annual cost (grows with rentInflation).
-    const yearlyRent = monthlyRent * 12 * Math.pow(1 + rentInflation / 100, y - 1)
-    totalRentCost += yearlyRent
-    // Track remaining loan balance (one year of payments).
-    for (let m = 0; m < 12; m++) {
-      const interest = balance * r
-      const principal = monthlyMortgage - interest
-      balance -= principal
-    }
-  }
-  balance = Math.max(0, balance)
-  const homeValueAtSale = homePrice * Math.pow(1 + appreciationRate / 100, years)
-  const netProceeds = homeValueAtSale - balance
-  const netBuyCost = totalBuyCost - netProceeds
-  const savings = totalRentCost - netBuyCost
-  return {
-    downPayment,
-    loan,
-    monthlyMortgage,
-    homeValueAtSale,
-    remainingBalance: balance,
-    netProceeds,
-    totalBuyCost,
-    totalRentCost,
-    netBuyCost,
-    savings,
-    recommendation: savings > 0 ? 'buy' : 'rent' as 'buy' | 'rent',
-  }
-}
+export { rentVsBuy } from './property-roi.js'
 
 /* ============================================================================
  * 45. Home affordability — 28/36 rule
@@ -1510,79 +1360,7 @@ export interface CreditCard {
   minPayment: number
 }
 
-interface PayoffResult {
-  monthsToPayoff: number
-  totalInterest: number
-  totalPaid: number
-  payoffOrder: string[]
-}
-
-function simulatePayoff(
-  cards: CreditCard[],
-  extraMonthly: number,
-  sortFn: (a: CreditCard, b: CreditCard) => number,
-): PayoffResult {
-  // Working copies with mutable balances.
-  const work = cards.map((c) => ({ ...c }))
-  work.sort(sortFn)
-  let months = 0
-  let totalInterest = 0
-  let totalPaid = 0
-  const order: string[] = []
-  while (work.some((c) => c.balance > 0.01) && months < 1200) {
-    months++
-    let extraLeft = extraMonthly
-    // Apply minimums first and accrue interest.
-    for (const c of work) {
-      if (c.balance <= 0) continue
-      const interest = (c.balance * c.apr) / 12 / 100
-      c.balance += interest
-      totalInterest += interest
-    }
-    for (const c of work) {
-      if (c.balance <= 0) continue
-      const payment = Math.min(c.minPayment, c.balance)
-      c.balance -= payment
-      totalPaid += payment
-    }
-    // Apply extra to the highest-priority (first in sorted) card with a balance.
-    for (const c of work) {
-      if (c.balance <= 0) {
-        if (!order.includes(c.name)) order.push(c.name)
-        continue
-      }
-      if (extraLeft <= 0) break
-      const payment = Math.min(extraLeft, c.balance)
-      c.balance -= payment
-      totalPaid += payment
-      extraLeft -= payment
-    }
-  }
-  // Any remaining zero-balance cards.
-  for (const c of work) {
-    if (!order.includes(c.name)) order.push(c.name)
-  }
-  return { monthsToPayoff: months, totalInterest, totalPaid, payoffOrder: order }
-}
-
-export function creditCardPayoff(cards: CreditCard[], extraMonthly = 0) {
-  const avalanche = simulatePayoff(
-    cards,
-    extraMonthly,
-    (a, b) => b.apr - a.apr,
-  )
-  const snowball = simulatePayoff(
-    cards,
-    extraMonthly,
-    (a, b) => a.balance - b.balance,
-  )
-  return {
-    avalanche,
-    snowball,
-    recommended:
-      avalanche.totalInterest <= snowball.totalInterest ? 'avalanche' : 'snowball',
-  }
-}
+export { creditCardPayoff } from './payoff.js'
 
 /* ============================================================================
  * 48. Real return — Fisher equation
@@ -1633,7 +1411,7 @@ export const MET_VALUES: Record<string, number> = {
 }
 
 /* ============================================================================
- * 51. Ideal weight — Devine / Hamwi / Robinson + average + SD + 2×SD range.
+ * 51. Ideal weight — Devine / Hamwi / Robinson formula estimates.
  * ======================================================================== */
 
 export function idealWeight(heightCm: number, sex: 'male' | 'female') {
@@ -1653,19 +1431,7 @@ export function idealWeight(heightCm: number, sex: 'male' | 'female') {
   }
   const values = [devine, hamwi, robinson]
   const average = values.reduce((a, b) => a + b, 0) / values.length
-  // Sample standard deviation (n-1).
-  const variance =
-    values.reduce((s, v) => s + (v - average) ** 2, 0) / Math.max(1, values.length - 1)
-  const sd = Math.sqrt(variance)
-  const sdRange = { low: average - 2 * sd, high: average + 2 * sd }
-  return {
-    devine,
-    hamwi,
-    robinson,
-    average,
-    sd,
-    sdRange,
-  }
+  return { devine, hamwi, robinson, average, low: Math.min(...values), high: Math.max(...values) }
 }
 
 /* ============================================================================

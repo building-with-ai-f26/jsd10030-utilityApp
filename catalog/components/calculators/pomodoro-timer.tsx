@@ -51,13 +51,6 @@ export function PomodoroTimerCalc() {
   const totalForPhase = (p: Phase) =>
     (p === 'work' ? Number(workMinutes) : Number(breakMinutes)) * 60
 
-  // Reset the running countdown whenever the user changes phase minutes (only when paused).
-  React.useEffect(() => {
-    if (!running) {
-      setSecondsRemaining(totalForPhase(phase))
-    }
-  }, [workMinutes, breakMinutes, phase, running])
-
   // Tick loop.
   React.useEffect(() => {
     if (!running) {

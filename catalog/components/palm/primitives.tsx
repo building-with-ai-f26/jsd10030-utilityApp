@@ -40,6 +40,7 @@ export function SectionTitle({ kicker, className, children, ...props }: SectionT
 
 interface FieldProps {
   label: string
+  error?: string
   hint?: string
   value: string
   onChange: (v: string) => void
@@ -55,6 +56,7 @@ interface FieldProps {
 export function Field({
   label,
   hint,
+  error,
   value,
   onChange,
   suffix,
@@ -90,6 +92,7 @@ export function Field({
           </span>
         )}
         <input
+          aria-invalid={error ? true : undefined}
           type={type}
           inputMode={inputMode}
           value={value}
@@ -111,6 +114,7 @@ export function Field({
           </span>
         )}
       </div>
+      {error && <span role="alert" data-result-invalid="" className="block text-sm mt-1">{error}</span>}
     </label>
   )
 }

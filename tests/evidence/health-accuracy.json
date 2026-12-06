@@ -1,0 +1,86 @@
+[
+  {
+    "tool": "bmi",
+    "mode": "metric",
+    "status": "PASS",
+    "invalid": [
+      "blank",
+      "zero",
+      "negative"
+    ],
+    "cleared": true,
+    "save_blocked": true,
+    "open_draft_blocked": true,
+    "recovery_save": {
+      "status": "PASS",
+      "method": "explicit browser save, refresh and open named snapshot; every label/value/note compared",
+      "rows": 6
+    }
+  },
+  {
+    "tool": "bmi",
+    "mode": "imperial",
+    "status": "PASS",
+    "invalid": [
+      "blank",
+      "zero",
+      "negative"
+    ],
+    "cleared": true,
+    "save_blocked": true,
+    "open_draft_blocked": true,
+    "recovery_save": {
+      "status": "PASS",
+      "method": "explicit browser save, refresh and open named snapshot; every label/value/note compared",
+      "rows": 6
+    }
+  },
+  {
+    "tool": "bmr",
+    "mode": "metric",
+    "status": "PASS",
+    "invalid": [
+      "blank",
+      "zero",
+      "negative"
+    ],
+    "cleared": true,
+    "save_blocked": true,
+    "open_draft_blocked": true,
+    "recovery_save": {
+      "status": "PASS",
+      "method": "explicit browser save, refresh and open named snapshot; every label/value/note compared",
+      "rows": 5
+    }
+  },
+  {
+    "tool": "idealweight",
+    "mode": "metric",
+    "status": "PASS",
+    "invalid": [
+      "blank",
+      "zero",
+      "negative"
+    ],
+    "cleared": true,
+    "save_blocked": true,
+    "open_draft_blocked": true,
+    "recovery_save": {
+      "status": "PASS",
+      "method": "explicit browser save, refresh and open named snapshot; every label/value/note compared",
+      "rows": 5
+    }
+  },
+  {
+    "tool": "netprofit",
+    "status": "PASS",
+    "loss": "-$50 gross and net",
+    "zero_revenue_margins": "Undefined \u2014 revenue is zero",
+    "saved_loss": {
+      "status": "PASS",
+      "method": "explicit browser save, refresh and open named snapshot; every label/value/note compared",
+      "rows": 10
+    },
+    "break_even_margins": "0%"
+  }
+]

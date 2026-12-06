@@ -124,13 +124,7 @@ export function emi(p: number, annualRate: number, months: number) {
 export { loanEligibility } from './loan-eligibility.js'
 
 /* ===== Tip ===== */
-export function tip(bill: number, tipPercent: number, people: number) {
-  const tipAmt = (bill * tipPercent) / 100
-  const total = bill + tipAmt
-  const perPerson = people > 0 ? total / people : total
-  const tipPerPerson = people > 0 ? tipAmt / people : tipAmt
-  return { tipAmt, total, perPerson, tipPerPerson }
-}
+export { tip } from './accuracy.js'
 
 /* ===== Percentage helpers =====
  * Three modes:
@@ -169,31 +163,7 @@ export function extractTax(total: number, rate: number) {
  * FV = PV(1+r)^n + PMT * (((1+r)^n - 1) / r)
  * Solve for PMT given target FV, present savings PV, months n, monthly rate r.
  */
-export function savingsGoal(
-  target: number,
-  presentSavings: number,
-  annualRate: number,
-  months: number,
-) {
-  const r = annualRate / 12 / 100
-  const fvOfPresent = presentSavings * Math.pow(1 + r, months)
-  const remaining = Math.max(0, target - fvOfPresent)
-  let pmt = 0
-  if (r === 0) {
-    pmt = remaining / months
-  } else {
-    pmt = (remaining * r) / (Math.pow(1 + r, months) - 1)
-  }
-  const totalContributions = pmt * months
-  const interestEarned = target - presentSavings - totalContributions
-  return {
-    pmt,
-    totalContributions,
-    interestEarned,
-    fvOfPresent,
-    projectedTotal: fvOfPresent + (r === 0 ? pmt * months : pmt * ((Math.pow(1 + r, months) - 1) / r)),
-  }
-}
+export { savingsGoal } from './savings-goal.js'
 
 /* ===== Number parsing ===== */
 export function n(v: string | number): number {

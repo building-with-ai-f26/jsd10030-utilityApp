@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { refinanceSummary } from '@/lib/accuracy.js'
 import { refinance } from '@/lib/extra'
 import { emi, formatCurrency, formatNumber, n } from '@/lib/calc'
 import { currencySymbol, currencyFlag } from '@/lib/currencies'
@@ -47,6 +48,7 @@ export function RefinanceCalc() {
     n(closing),
   )
 
+  const conclusion = refinanceSummary({ monthlySavings, lifetimeSavings, breakEvenMonths })
   // Build new-loan amortization schedule for the PDF.
   const { schedule } = emi(n(balance), n(newRate), Math.max(1, Math.round(n(newTerm))))
 
@@ -65,7 +67,7 @@ export function RefinanceCalc() {
     ],
     resultLabel: 'Monthly Savings',
     resultValue: formatCurrency(monthlySavings, currency),
-    resultSub: worthIt ? `Break-even in ${formatNumber(breakEvenMonths, 1)} months` : 'Refinancing is not worthwhile',
+    resultSub: conclusion,
     breakdown: [
       { label: 'Old Payment', value: formatCurrency(oldMonthly, currency) },
       { label: 'New Payment', value: formatCurrency(newMonthly, currency) },
@@ -119,9 +121,7 @@ export function RefinanceCalc() {
         <PalmDisplay
           label="Monthly Savings"
           value={formatCurrency(monthlySavings, currency)}
-          sub={worthIt
-            ? `Break-even in ${formatNumber(breakEvenMonths, 1)} months`
-            : 'Refinancing is not worthwhile'}
+          sub={conclusion}
         />
         <div className="px-1">
           <ResultRow label="Old Payment" value={formatCurrency(oldMonthly, currency)} />

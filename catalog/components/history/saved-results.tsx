@@ -35,6 +35,9 @@ function SaveResult({ tool, source, store, privateMode }: {
   async function save(e: React.FormEvent) {
     e.preventDefault()
     if (!draft || saving.current) return
+    if (source.current?.querySelector('[data-result-invalid]')) {
+      setDraft(null); setMessage('Correct the invalid input before saving.'); return
+    }
     saving.current = true
     setBusy(true)
     try {

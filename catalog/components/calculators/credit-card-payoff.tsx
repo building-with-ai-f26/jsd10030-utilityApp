@@ -1,5 +1,6 @@
 import * as React from 'react'
-import { creditCardPayoff, type CreditCard } from '@/lib/extra'
+import type { CreditCard } from '@/lib/extra'
+import { creditCardPayoff, cardProjectionMonths } from '@/lib/payoff.js'
 import { formatCurrency, formatNumber, n } from '@/lib/calc'
 import { Field, PalmCard, PalmDisplay, ResultRow, SectionTitle } from '@/components/palm/primitives'
 import { ResetButton } from '@/components/palm/reset-button'
@@ -7,8 +8,8 @@ import { ExportButtons } from '@/components/palm/export-buttons'
 import { haptic } from '@/lib/haptic'
 import { CreditCard as CreditCardIcon, Info, Plus, X } from 'lucide-react'
 
-function fmtMonths(m: number): string {
-  if (!isFinite(m)) return 'Never'
+function fmtMonths(m: number | null): string {
+  if (m === null) return `Not paid off within ${cardProjectionMonths / 12} years`
   const yrs = Math.floor(m / 12)
   const mos = Math.round(m % 12)
   if (yrs === 0) return `${mos} mo`
@@ -60,9 +61,14 @@ export function CreditCardPayoffCalc() {
   }))
 
   const { avalanche, snowball, recommended } = creditCardPayoff(ccards, n(extra))
-  const savings = snowball.totalInterest - avalanche.totalInterest
+  const savings = snowball.totalInterest !== null && avalanche.totalInterest !== null
+    ? snowball.totalInterest - avalanche.totalInterest : null
+  const amount = (value: number | null) => value === null ? 'Unavailable' : formatCurrency(value, 'USD')
+  const strategy = recommended === 'avalanche' ? 'Avalanche' : recommended === 'snowball' ? 'Snowball' : 'Unavailable'
+  const explanation = recommended
+    ? `${strategy} is recommended · ${fmtMonths(recommended === 'avalanche' ? avalanche.monthsToPayoff : snowball.monthsToPayoff)} to debt-free`
+    : `At least one strategy has debt remaining after ${cardProjectionMonths / 12} years. Increase the monthly payment to compare payoff totals.`
 
-  // Persist history snapshot
   const pdfSpec = {
     title: 'Credit Card Payoff',
     kicker: 'Finance',
@@ -71,18 +77,18 @@ export function CreditCardPayoffCalc() {
       .concat(ccards.map((c, i) => ({ label: `Card ${i + 1} APR`, value: `${c.apr}%` })))
       .concat([{ label: 'Extra Payment', value: formatCurrency(n(extra), 'USD') }]),
     resultLabel: 'Avalanche Savings',
-    resultValue: formatCurrency(savings, 'USD'),
-    resultSub: `${recommended === 'avalanche' ? 'Avalanche' : 'Snowball'} is recommended · ${fmtMonths(avalanche.monthsToPayoff)} to debt-free`,
+    resultValue: amount(savings),
+    resultSub: explanation,
     breakdown: [
       { label: 'Total Debt', value: formatCurrency(ccards.reduce((s, c) => s + c.balance, 0), 'USD') },
       { label: 'Cards', value: `${cards.length} card${cards.length !== 1 ? 's' : ''}` },
       { label: 'Avalanche Months', value: fmtMonths(avalanche.monthsToPayoff) },
-      { label: 'Avalanche Interest', value: formatCurrency(avalanche.totalInterest, 'USD') },
-      { label: 'Avalanche Total Paid', value: formatCurrency(avalanche.totalPaid, 'USD') },
+      { label: 'Avalanche Interest', value: amount(avalanche.totalInterest) },
+      { label: 'Avalanche Total Paid', value: amount(avalanche.totalPaid) },
       { label: 'Snowball Months', value: fmtMonths(snowball.monthsToPayoff) },
-      { label: 'Snowball Interest', value: formatCurrency(snowball.totalInterest, 'USD') },
-      { label: 'Avalanche Interest Saved', value: formatCurrency(savings, 'USD'), highlight: true, sub: snowball.totalInterest > 0 ? `${formatNumber((savings / Math.max(snowball.totalInterest, 1)) * 100, 1)}% less than snowball` : undefined },
-      { label: 'Recommended Strategy', value: recommended === 'avalanche' ? 'Avalanche' : 'Snowball', highlight: true },
+      { label: 'Snowball Interest', value: amount(snowball.totalInterest) },
+      { label: 'Avalanche Interest Saved', value: amount(savings), highlight: true, sub: savings !== null && snowball.totalInterest !== null && snowball.totalInterest > 0 ? `${formatNumber((savings / snowball.totalInterest) * 100, 1)}% less than snowball` : undefined },
+      { label: 'Recommended Strategy', value: strategy, highlight: true },
     ],
     schedule: [],
     scheduleTitle: '',
@@ -185,45 +191,9 @@ export function CreditCardPayoffCalc() {
       </div>
 
       <div className="mt-5">
-        <PalmDisplay
-          label="Avalanche Savings"
-          value={formatCurrency(savings, 'USD')}
-          sub={`${recommended === 'avalanche' ? 'Avalanche' : 'Snowball'} is recommended · ${fmtMonths(avalanche.monthsToPayoff)} to debt-free`}
-        />
+        <PalmDisplay label={pdfSpec.resultLabel} value={pdfSpec.resultValue} sub={pdfSpec.resultSub} />
         <div className="px-1">
-          <ResultRow label="Total Debt" value={formatCurrency(ccards.reduce((s, c) => s + c.balance, 0), 'USD')} />
-          <ResultRow label="Cards" value={`${cards.length} card${cards.length !== 1 ? 's' : ''}`} />
-          <ResultRow
-            label="Avalanche Months"
-            value={fmtMonths(avalanche.monthsToPayoff)}
-          />
-          <ResultRow
-            label="Avalanche Interest"
-            value={formatCurrency(avalanche.totalInterest, 'USD')}
-          />
-          <ResultRow
-            label="Avalanche Total Paid"
-            value={formatCurrency(avalanche.totalPaid, 'USD')}
-          />
-          <ResultRow
-            label="Snowball Months"
-            value={fmtMonths(snowball.monthsToPayoff)}
-          />
-          <ResultRow
-            label="Snowball Interest"
-            value={formatCurrency(snowball.totalInterest, 'USD')}
-          />
-          <ResultRow
-            label="Avalanche Interest Saved"
-            value={formatCurrency(savings, 'USD')}
-            highlight
-            sub={snowball.totalInterest > 0 ? `${formatNumber((savings / Math.max(snowball.totalInterest, 1)) * 100, 1)}% less than snowball` : undefined}
-          />
-          <ResultRow
-            label="Recommended Strategy"
-            value={recommended === 'avalanche' ? 'Avalanche' : 'Snowball'}
-            highlight
-          />
+          {pdfSpec.breakdown.map(row => <ResultRow key={row.label} {...row} />)}
         </div>
       </div>
 

@@ -24,11 +24,7 @@ export function TipCalc() {
     setCurrency(getPreferredCurrency('USD'))
   }
 
-  const { tipAmt, total, perPerson, tipPerPerson } = tip(
-    n(bill),
-    n(tipPct),
-    Math.max(1, n(people)),
-  )
+  const result = tip(bill, tipPct, people)
 
   return (
     <PalmCard className="palm-page-enter p-5 tipping-fields">
@@ -73,19 +69,14 @@ export function TipCalc() {
         <CurrencySelect value={currency} onChange={setCurrency} />
       </div>
 
-      {bill.trim() ? <div className="mt-5">
-        <PalmDisplay
-          label="Per Person"
-          value={formatCurrency(perPerson, currency)}
-          sub={`Including ${formatCurrency(tipPerPerson, currency)} tip each`}
-        />
-        <div className="px-1">
-          <ResultRow label="Bill Subtotal" value={formatCurrency(n(bill), currency)} />
-          <ResultRow label="Tip Amount" value={formatCurrency(tipAmt, currency)} highlight />
-          <ResultRow label="Grand Total" value={formatCurrency(total, currency)} />
-          <ResultRow label="Tip Per Person" value={formatCurrency(tipPerPerson, currency)} />
-        </div>
-      </div> : <p className="mt-5 text-sm text-muted-foreground">Enter a bill amount to see your result.</p>}
+      {result ? <div className="mt-5">
+        <PalmDisplay label="Per Person" value={result.shares.every(n => n === result.shares[0]) ? formatCurrency(result.shares[0], currency) : `${formatCurrency(Math.min(...result.shares), currency)} – ${formatCurrency(Math.max(...result.shares), currency)}`}
+          sub="Exact-cent payments below add up to the grand total; first diners receive remainder cents."/>
+        <ResultRow label="Bill Subtotal" value={formatCurrency(Number(bill), currency)}/>
+        <ResultRow label="Tip Amount" value={formatCurrency(result.tipAmt, currency)}/>
+        <ResultRow label="Grand Total" value={formatCurrency(result.total, currency)}/>
+        {result.shares.map((amount, index) => <ResultRow key={index} label={`Diner ${index + 1}`} value={new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(amount)}/>)}
+      </div> : <p role="status" className="mt-5">Enter a valid bill, tip from 0–100% and a positive whole number of people (up to 1,000).</p>}
     </PalmCard>
   )
 }

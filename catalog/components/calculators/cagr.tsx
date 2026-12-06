@@ -23,8 +23,8 @@ export function CagrCalc() {
 
   const rate = cagr(n(start), n(end), n(years))
   const gain = n(end) - n(start)
-  const totalRoi = n(start) > 0 ? (gain / n(start)) * 100 : 0
-  const multiple = n(start) > 0 ? n(end) / n(start) : 0
+  const totalRoi = n(start) > 0 ? (gain / n(start)) * 100 : null
+  const multiple = n(start) > 0 ? n(end) / n(start) : null
 
   return (
     <PalmCard className="palm-page-enter p-5">
@@ -47,19 +47,20 @@ export function CagrCalc() {
         <CurrencySelect value={currency} onChange={setCurrency} />
       </div>
 
+      {n(start) === 0 && <p role="status">Annual growth rate, percentage ROI and growth multiple are undefined when the starting value is zero; absolute gain is still shown.</p>}
       <div className="mt-5">
         <PalmDisplay
           label="CAGR"
-          value={`${formatNumber(rate, 2)}%`}
+          value={rate === null ? 'Undefined' : `${formatNumber(rate, 2)}%`}
           sub={`${formatCurrency(n(start), currency)} → ${formatCurrency(n(end), currency)} over ${years} years`}
         />
         <div className="px-1">
           <ResultRow label="Starting Value" value={formatCurrency(n(start), currency)} />
           <ResultRow label="Ending Value" value={formatCurrency(n(end), currency)} />
           <ResultRow label="Absolute Gain" value={formatCurrency(gain, currency)} />
-          <ResultRow label="Total ROI" value={`${formatNumber(totalRoi, 2)}%`} />
-          <ResultRow label="CAGR" value={`${formatNumber(rate, 2)}%`} highlight />
-          <ResultRow label="Growth Multiple" value={`${formatNumber(multiple, 2)}×`} />
+          <ResultRow label="Total ROI" value={totalRoi === null ? 'Undefined' : `${formatNumber(totalRoi, 2)}%`} />
+          <ResultRow label="CAGR" value={rate === null ? 'Undefined' : `${formatNumber(rate, 2)}%`} highlight />
+          <ResultRow label="Growth Multiple" value={multiple === null ? 'Undefined' : `${formatNumber(multiple, 2)}×`} />
         </div>
       </div>
     </PalmCard>

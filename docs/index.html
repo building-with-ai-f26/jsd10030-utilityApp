@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Utility Suite: an ad-free everyday utility collection.  Course PRD v2, Build 1 evidence and Build 2 progress.">
+  <meta name="description" content="Explore 55 everyday utilities in one place. Watch Travel Tipping split a dinner bill down to the cent. Built for the NYU Stern Building with AI studio.">
   <title>Utility Suite · Building with AI</title>
   <!-- Week 1 completed: PostHog account created November 7, 2026 on the Free plan.
        Build 2 deployed: public events and masked replay observed; conversion_failed receipt and other unperformed checks remain pending. -->
@@ -29,7 +29,14 @@
     nav { display:flex; flex-wrap:wrap; gap:12px 24px; margin:28px 0; }
     nav a { font-weight:600; }
     .open-app { display:inline-block; padding:12px 24px; border-radius:8px; background:var(--accent); color:white; font-weight:700; text-decoration:none; margin:8px 0; }
-    .deadline { border-left:3px solid var(--accent); padding-left:16px; }
+    .launch-links { display:flex; align-items:stretch; flex-wrap:wrap; gap:10px; margin:18px 0 12px; }
+    .launch-links a { margin:0; }
+    .original-app { background:#834312; }
+    .demo-film { display:block; width:100%; height:auto; aspect-ratio:16/9; background:#13261f; border-radius:8px; margin:16px 0 8px; }
+    .transcript { max-width:72ch; margin-top:12px; }
+    .transcript summary { cursor:pointer; color:var(--accent); font-weight:600; }
+    .transcript p { margin:12px 0; }
+    .launch-links a:hover { text-decoration:underline; }
     main { padding-bottom:24px; }
     section { background:var(--paper); border:1px solid var(--line); border-radius:16px; padding:32px; margin-bottom:24px; scroll-margin-top:20px; }
     .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; }
@@ -40,7 +47,6 @@
     .badge { display:inline-block; border-radius:6px; background:#f7f0dc; color:#685315; padding:2px 8px; font-size:.8rem; font-weight:600; }
     .evidence { margin:0; padding:28px; border:1px dashed #829b92; border-radius:10px; background:var(--wash); }
     .evidence img { display:block; width:100%; height:auto; border-radius:8px; }
-    .catalog-link { display:inline-flex; align-items:center; margin-left:16px; min-height:44px; }
     .evidence figcaption { margin-top:16px; color:var(--muted); font-size:.9rem; }
     .entry { border-top:1px solid var(--line); padding-top:20px; margin-top:24px; }
     dl { margin:0; }
@@ -57,18 +63,48 @@
     <header>
       <p class="eyebrow">NYU Stern · Building with AI · Fall 2026</p>
       <h1>Utility Suite</h1>
-      <p class="lede">Everyday tools, together in one ad-free app.  Starting with restaurant tipping and bill splitting for travelers.</p>
-      <p class="meta">Product Page · PRD v4 · Updated November 30, 2026</p>
-      <a class="open-app" href="app/catalog/">Open Utility Suite</a>
-      <a class="catalog-link" href="app/" data-analytics-action="open_calculator">Open Travel Tipping</a>
-      <p class="meta">Explore 55 utilities as a guest. Guest saves stay in this browser. Sign in through Profile to save results to your account and reopen them across browsers in My results.</p>
+      <p class="lede">One place on your phone for 55 everyday utilities. Estimate a mortgage payment, check your work hours, or split dinner with a friend.</p>
+      <p class="meta">NYU Stern studio project by Jiwanjot Dhaliwal</p>
+      <div class="launch-links">
+        <a class="open-app" href="app/catalog/">Explore all 55 utilities</a>
+        <a class="open-app original-app" href="app/" data-analytics-action="open_calculator">Open Travel Tipping</a>
+      </div>
+      <p class="meta">Try either app as a guest. Guest saves stay in this browser. For access across devices, sign in and choose account storage. Reopen bills under Your trips &amp; saved results in Travel Tipping, and other saved calculations under My results in the catalog.</p>
       <nav aria-label="Page sections">
-        <a href="#prd-v4">PRD v4</a><a href="#build-4">Build 4 testing</a>
-        <a href="#prd" data-analytics-action="read_prd">PRD v2</a><a href="#prd-v3">PRD v3</a><a href="#status" data-analytics-action="view_status">Current status</a><a href="#prototype" data-analytics-action="view_evidence">Prototype evidence</a><a href="#build-log" data-analytics-action="view_log">Build log</a><a href="#roadmap" data-analytics-action="view_roadmap">Roadmap</a>
+        <a href="#demo">Watch the two-minute demo</a><a href="#prd-v5">PRD v5</a><a href="#build-5">Build 5 log</a><a href="#prd-v4">PRD v4</a><a href="#build-4">Build 4 testing</a>
+        <a href="#prd" data-analytics-action="read_prd">PRD v2</a><a href="#prd-v3">PRD v3</a><a href="#status" data-analytics-action="view_status">What’s in the app</a><a href="#prototype" data-analytics-action="view_evidence">Prototype evidence</a><a href="#build-log" data-analytics-action="view_log">Build log</a><a href="#roadmap" data-analytics-action="view_roadmap">Roadmap</a>
       </nav>
-      <p class="deadline">Build 4 is due Monday, November 30 at noon, New York time.</p>
     </header>
     <main id="main">
+      <section id="demo" aria-labelledby="demo-title">
+        <h2 id="demo-title">From 55 utilities to one dinner bill</h2>
+        <p>Why I built Utility Suite, and how two friends can split a $128 check when one ordered $30 of food and the other ordered $70.</p>
+        <video class="demo-film" controls playsinline preload="metadata" width="1920" height="1080" aria-label="Utility Suite narrated demo">
+          <source src="assets/utility-suite-build5.mp4" type="video/mp4">
+          <a href="assets/utility-suite-build5.mp4">Watch the narrated demo</a>
+        </video>
+        <p class="meta"><a href="assets/utility-suite-build5.mp4">Open the video directly</a> · 2 minutes</p>
+        <details class="transcript">
+          <summary>Read the narration</summary>
+          <p>I wanted one place on my phone I could trust for everyday calculations. If I Google a mortgage calculator, I want a monthly estimate without wondering whether my contact details will end up with a lender. So I built 55 utility apps and brought them together in Utility Suite. I can track work hours, estimate fuel costs, or convert currencies, all in one place.</p>
+          <p>Say I’m traveling with a friend. My meal costs less than theirs, but we get one check. I open Travel Tipping to split it fairly. First, I check the tipping guidance for the destination. We decide to leave 20% on the food, before tax.</p>
+          <p>Our meals add up to $100. Tax is $8 and the tip comes to $20. That gives us $128 to split. An even split would be $64 each. But I ordered $30 of food and my friend ordered $70, so I chose “By person.” My share is $38.40. My friend owes $89.60. Each of us pays the tax and tip on what we actually ordered.</p>
+          <p>I can also check the bill in euros. At the December 6 rate, the full dinner came to €118.29. I’ll save this to a trip called “Class dinner.” Since I’m using guest mode, the bill stays in this browser. Now I’ll refresh and reopen the trip. Both shares are still there. If my friend texts me tomorrow, I have the breakdown.</p>
+          <p>Scan the code and try it with your own dinner bill. Thank you.</p>
+        </details>
+      </section>
+      <section id="prd-v5" aria-labelledby="prd-v5-title">
+        <p class="eyebrow">Build 5 · December 6, 2026</p>
+        <h2 id="prd-v5-title">PRD v5 · Everyday calculations in one place</h2>
+        <p>When I search for a mortgage calculator, I want a monthly estimate without wondering where my contact details will go. I built Utility Suite so someone on a phone can find a familiar tool, get an answer and decide whether to save it.</p>
+        <h3>What someone should be able to do</h3>
+        <ul>
+          <li>Find a tool in the 55-app catalog, calculate as a guest and reopen a supported saved result with the same values after a refresh.</li>
+          <li>Check guidance for a destination and split a dinner bill equally or by what each person ordered. Every cent of tax and tip should be accounted for.</li>
+          <li>Get a dated currency estimate when a reference rate is available. If the lookup fails, keep the original bill and shares available to save.</li>
+        </ul>
+        <p><a href="#build-5">See the release checks and project costs</a>.</p>
+      </section>
       <section id="prd-v4" aria-labelledby="prd-v4-title">
         <p class="eyebrow">Build 4 · Track B · User experience</p>
         <h2 id="prd-v4-title">PRD v4 · Split and save a bill as a guest</h2>
@@ -144,22 +180,18 @@
       </section>
       <section id="status" aria-labelledby="status-title">
         <p class="eyebrow">02 · Current implementation status</p>
-        <h2 id="status-title">Travel Tipping web prototype</h2>
-        <p>The prototype provides destination guidance, an editable additional tip, an exact bill split, named trips and explicitly saved history.  Open the web version using the link above, or run it locally for development.</p>
+        <h2 id="status-title">What’s in the app</h2>
         <ul>
-          <li><strong>Documentation:</strong> PRD v2 and a Build 2 log, with Build 1 evidence retained below.</li>
-          <li><span class="badge">Published</span> US, UK (London-based) and France guidance with sources and reviewed dates; USD/GBP/EUR bill display; editable additional tip and integer-cent Equal or By person splitting.</li>
-          <li><span class="badge">Published</span> Named trips, explicit saving and retrieval of saved result snapshots, including original inputs, individual shares and timestamps.</li>
-          <li><span class="badge">Pending</span> Remaining By person manual checks, phone testing, Simran’s feedback and remaining analytics checks.  Build 2 commit 9f87215 was pushed and deployed.</li>
+          <li><strong>Travel Tipping.</strong> Choose guidance for the United States, the United Kingdom (London), France or Hong Kong. Enter a bill, split it equally or by what each person ordered, and save it to a named trip.</li>
+          <li><strong>Utility catalog.</strong> Search 55 tools by name or task. For example, use Work Hours to calculate a shift, save it and find it again in My results.</li>
+          <li><strong>Currency conversion.</strong> Tap Convert total to request a dated rate through Render. The request contains the currency pair. The bill amount stays in the browser, and saved bills retain their original currency.</li>
         </ul>
-        <p><strong>Published and verified:</strong> The Product Page and prototype screenshot are available at <a href="https://building-with-ai-f26.github.io/jsd10030-utilityApp/">https://building-with-ai-f26.github.io/jsd10030-utilityApp/</a>.  The calculator has a separate <a href="app/" data-analytics-action="open_calculator">web app page</a>.</p>
-        <p><strong>Reference-rate conversion:</strong> The calculator requests a currency-pair reference rate from Frankfurter v2 and computes the estimate in the browser; it does not send bill amounts or trip names.  The public API is free and requires no key or account.  Its official documentation states no daily/monthly quotas, with rate limiting to prevent abuse.  Reference rates are not live market quotes or guaranteed card/cash rates; availability is not guaranteed.  No paid API plan was enabled.  <a href="https://frankfurter.dev/">Official API documentation</a>.  The USD/GBP/EUR bill selector still changes display only; conversion is a separate action with USD/GBP/EUR/HKD targets, and estimates are not saved.</p>
         <h3>Earlier work &amp; individual course work</h3>
-        <p>An earlier version of Utility Suite was built with my brother.  This course project is new individual work.  This course’s new individual work includes the documentation and local tipping calculator.  Any earlier code or assets reused later will be identified explicitly.</p>
+        <p>My brother and I built an earlier Utility Suite together. I adapted those tools for the catalog. Travel Tipping, the trip-saving workflow and the course documentation are my individual studio work.</p>
       </section>
       <section id="prototype" aria-labelledby="prototype-title">
         <p class="eyebrow">03 · Product showcase</p>
-        <h2 id="prototype-title">Prototype screenshot or GIF</h2>
+        <h2 id="prototype-title">Travel Tipping in use</h2>
         <figure class="evidence">
           <img src="assets/tipping-demo.png" width="1494" height="1860" alt="Utility Suite Travel Tipping calculator with a USD 100 subtotal, USD 8 charges, 20 percent additional tip and three diners; results show USD 20 tip, USD 128 total, and shares of USD 42.67, USD 42.67 and USD 42.66.">
           <figcaption>Actual local calculator screenshot, November 7, 2026.  A $100 subtotal + $8 charges + 20% additional tip produces a $128 total, split into $42.67, $42.67 and $42.66.  This screenshot records Saturday’s calculator; Sunday’s saved-trip workflow is shown below.</figcaption>
@@ -265,7 +297,25 @@
           <p>I found sign-out hard to find. The catalog now has a Profile link in its main navigation. Profile shows the signed-in email and a sign-out button. My results opens saved calculations.</p>
           <p>All 229 automated tests and both builds passed before publication. In a preview of the Pages build, the product links opened the catalog and Travel Tipping, a saved eight-hour shift reopened after refresh, and a $128 bill split into two $64 shares. Render returned a dated USD/EUR rate and allowed the GitHub Pages origin. The direct preview browser request timed out. The same build displayed the live rate when the test forwarded its request through the workspace connection. A conversion from the published release still needs a browser check.</p>
         </div>
-        <h3>Before Monday's noon submission</h3>
+        <div class="entry" id="build-5">
+          <h3>Build 5 · December 5–6 release log</h3>
+          <p>GitHub Pages published commit <a href="https://github.com/building-with-ai-f26/jsd10030-utilityApp/commit/4d018fa">4d018fa</a>. The release passed 258 automated tests. The final catalog audit covered 55 tools and 111 cases. All 55 tools passed after four earlier findings were fixed and the Date Difference save-and-reopen check passed on retry. <a href="https://github.com/building-with-ai-f26/jsd10030-utilityApp/blob/4d018fa/tests/evidence/catalog-accuracy.md">Read the audit results</a>.</p>
+          <p>On the public site, both app links opened. A guest saved and reopened a Net Profit result with a $50 loss and undefined margins at zero revenue. Travel Tipping converted $128.00 to €118.29 using the December 6 USD/EUR rate of 0.92413. Earlier conversion failures appear in the rehearsal notes below.</p>
+          <p>On my phone I checked sign-in and sign-out, private history, the layout and the audible Pomodoro timer. A fresh outside-user session for Build 5, the dashboard spending limit and a timed rollback on the host still need evidence.</p>
+          <p><strong>Time and cost.</strong> I spent 6 hours and $50 on Build 5 across December 5 and 6.  My recorded project total through Build 5 is 20 hours 20 minutes and $114.</p>
+          <p>One regression check starts with a $1,300 debt, no interest and a $1 monthly payment. The old calculator stopped at 100 years. The release candidate shows the full 108 years and 4 months and includes the last payment in its CSV.</p>
+          <p>On December 5, the candidate passed all 242 automated tests again. In a 390-pixel Chromium viewport, a guest split a $128 bill into two $64 shares, saved it to a trip, refreshed and reopened it. The guest bill also reopened on the public class site. All 55 candidate tools opened at that width without horizontal overflow or uncaught JavaScript errors.</p>
+          <p>On December 1, the candidate passed 242 automated tests. The seven targeted browser checks passed in Chromium and WebKit. The currency retry used a simulated failure and the WebKit timer ran silently. <a href="https://github.com/building-with-ai-f26/jsd10030-utilityApp/pull/1">Review the seven fixes and verification notes</a>.</p>
+        </div>
+        <div class="entry">
+          <h3>December 5 · Launch rehearsal</h3>
+          <dl>
+            <dt>When a dependency fails</dt><dd>The live Render health check passed, but USD/EUR and EUR/HKD returned HTTP 502. Direct requests to the provider returned December 6 quotes on December 5. A separate USD/EUR lookup explicitly dated December 5 succeeded. The app rejects future-dated quotes. Bill splitting and saving work independently of conversion.</dd>
+            <dt>Rolling back the web frontend</dt><dd>In a disposable local copy, reverting the candidate restored all 91 files from the previously published version, commit 57087f0. The Product Page, original calculator and catalog each returned the previous HTML. The local restore and checks took under one second. Hosting and Render redeployment times are still unmeasured.</dd>
+            <dt>Secret and cost checks</dt><dd>A pattern scan of 242 tracked files found no matches for private-key headers, Supabase secret keys, common GitHub tokens or AWS access key IDs. The dashboard spending limit still needs confirmation.</dd>
+          </dl>
+        </div>
+        <h3>Historical Build 1 submission checklist</h3>
         <ul><li>Recheck the implemented core workflow and disclose remaining limits.</li><li>Keep the prototype evidence and learning current; add actual feedback from Simran when available and keep spending records current.</li><li>Recheck builder details and attribution.</li><li>Push meaningful commits on at least two separate days outside class; recheck the published Product Page after updates.</li><li>Submit the Product Page and repository URLs in Icerynk; prepare the November 10 two-minute demo.</li></ul>
         <div class="entry">
           <h3>Course milestones · status below</h3>
@@ -279,7 +329,7 @@
           <p class="meta">All build deadlines are noon, New York time.  Later build results and changes will be logged here as work occurs.</p>
         </div>
         <h3>Economics &amp; evidence through Build 3</h3>
-        <p>Cumulative recorded project time: 10 hours 20 minutes.  Cumulative recorded project spending: $57.  Build 3 added 6 hours and $30: 2 hours and $10 on each of November 20, 22 and 23.  The earlier total was 4 hours 20 minutes and $27 for Codex development credits on November 15.  The additional $30 expense category has not been specified; these figures are not a measured per-user-run API cost.  My existing ChatGPT Pro subscription remains separate and unallocated to this project.  Token usage has not been measured.  Runtime API cost per user run: $0.00. Frankfurter provides the optional exchange rate for free.  Build 2 analytics has partial observed evidence, detailed above.  Anirudh’s feedback is recorded; Simran’s feedback and remaining manual checks are pending.  Local and public browser observations are recorded separately in the Build 2 log.  Builder manual checks and prototype evidence are recorded above.  Week 6 sponsor recommendation: pending.</p>
+        <p><strong>Through Build 3.</strong> Cumulative recorded project time: 10 hours 20 minutes.  Cumulative recorded project spending: $57.  Build 3 added 6 hours and $30: 2 hours and $10 on each of November 20, 22 and 23.  The earlier total was 4 hours 20 minutes and $27 for Codex development credits on November 15.  The additional $30 expense category has not been specified; these figures are not a measured per-user-run API cost.  My existing ChatGPT Pro subscription remains separate and unallocated to this project.  Token usage has not been measured.  Runtime API cost per user run: $0.00. Frankfurter provides the optional exchange rate for free.  Build 2 analytics has partial observed evidence, detailed above.  Anirudh’s feedback is recorded; Simran’s feedback and remaining manual checks are pending.  Local and public browser observations are recorded separately in the Build 2 log.  Builder manual checks and prototype evidence are recorded above.  Week 6 sponsor recommendation: pending.</p>
       </section>
       <section id="roadmap" aria-labelledby="roadmap-title">
         <p class="eyebrow">05 · Future roadmap</p>
@@ -288,9 +338,9 @@
           <li><strong>Build 1:</strong> Tipping guidance, additional tip calculation, equal splitting, named trips and saved history are implemented and published.  Historical builder checks are recorded above.</li>
           <li><strong>Build 2, published:</strong> Separate reference-rate currency conversion, By person splits and PostHog integration.  Observed public checks and remaining verification are recorded above.</li>
           <li><strong>Then:</strong> Favorites and personal preferences for units and currency.</li>
-          <li><strong>Long term:</strong> The remaining utility groups in a 55-utility roadmap.  Detailed group names and sequencing are pending.</li>
+          <li><strong>November 29:</strong> The catalog launched with 55 utilities, including Work Hours, Currency Converter and Debt Payoff.</li>
         </ol>
-        <p class="meta">Favorites, preferences, Hong Kong tipping guidance and HKD bill input remain planned or gaps to discuss; they are not shipped features or confirmed user requests.  Dates and details may change.</p>
+        <p class="meta">Travel Tipping includes Hong Kong restaurant guidance and accepts HKD bills. Favorites and account-wide preferences are future ideas.</p>
       </section>
     </main>
     <p class="meta">We use PostHog for usage events and masked session replay to improve this prototype.  Form values and personal calculator details are excluded from action events and hidden in replay.  We do not identify you by name or email.</p>
